@@ -1,0 +1,1078 @@
+{
+  "projeto": "HerShield",
+  "versao": "1.1",
+  "observacoes": [
+    "Pontos de apoio, estoques e recursos fictícios para demonstração.",
+    "Zero kits indica indisponibilidade. Sem banheiro, recursos_banheiro é null. Caso contrário, as chaves correspondem aos IDs dos recursos.",
+    "Conteúdo educativo. Não substitui avaliação profissional. Em emergências no Brasil, ligue para o SAMU 192."
+  ],
+  "pontos_de_apoio": [
+    {
+      "id": "01",
+      "nome": "UBS Central",
+      "bairro": "Centro",
+      "kits_absorventes": 15,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "02",
+      "nome": "Centro Comunitário",
+      "bairro": "Jardim América",
+      "kits_absorventes": 8,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": false,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": false,
+        "07": true
+      }
+    },
+    {
+      "id": "03",
+      "nome": "Biblioteca Municipal",
+      "bairro": "Centro",
+      "kits_absorventes": 0,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "04",
+      "nome": "Farmácia Solidária",
+      "bairro": "Vila Nova",
+      "kits_absorventes": 10,
+      "possui_banheiro": false,
+      "recursos_banheiro": null
+    },
+    {
+      "id": "05",
+      "nome": "UBS Tinga",
+      "bairro": "Tinga",
+      "kits_absorventes": 5,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": false,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "06",
+      "nome": "IFSP",
+      "bairro": "Indaiá",
+      "kits_absorventes": 10,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "07",
+      "nome": "Farmácia do Povo",
+      "bairro": "Poiares",
+      "kits_absorventes": 20,
+      "possui_banheiro": false,
+      "recursos_banheiro": null
+    },
+    {
+      "id": "08",
+      "nome": "Escola Estadual",
+      "bairro": "Martim",
+      "kits_absorventes": 8,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": false,
+        "03": true,
+        "04": true,
+        "05": false,
+        "06": false,
+        "07": true
+      }
+    },
+    {
+      "id": "09",
+      "nome": "Comunidade Cultural",
+      "bairro": "Aruan",
+      "kits_absorventes": 15,
+      "possui_banheiro": false,
+      "recursos_banheiro": null
+    },
+    {
+      "id": "10",
+      "nome": "Universidade",
+      "bairro": "Centro",
+      "kits_absorventes": 4,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": null,
+        "07": true
+      }
+    }
+  ],
+  "resumo": {
+    "estabelecimentos": 10,
+    "kits": 95,
+    "com_absorventes": 9,
+    "com_banheiro": 7,
+    "com_ambos": 6,
+    "bairros": 8
+  },
+  "recursos_dos_banheiros": {
+    "legenda": [
+      {
+        "valor": true,
+        "status": "Disponível"
+      },
+      {
+        "valor": false,
+        "status": "Indisponível"
+      },
+      {
+        "valor": null,
+        "status": "Não informado"
+      }
+    ],
+    "itens": [
+      {
+        "id": "01",
+        "nome": "Água corrente",
+        "descricao": "Água para higiene pessoal.",
+        "resumo": {
+          "disponivel": 7,
+          "indisponivel": 0,
+          "nao_informado": 0
+        }
+      },
+      {
+        "id": "02",
+        "nome": "Sabonete",
+        "descricao": "Sabonete para higienização das mãos.",
+        "resumo": {
+          "disponivel": 5,
+          "indisponivel": 2,
+          "nao_informado": 0
+        }
+      },
+      {
+        "id": "03",
+        "nome": "Papel higiênico",
+        "descricao": "Papel higiênico disponível para uso.",
+        "resumo": {
+          "disponivel": 6,
+          "indisponivel": 1,
+          "nao_informado": 0
+        }
+      },
+      {
+        "id": "04",
+        "nome": "Lixeira",
+        "descricao": "Recipiente para descarte de absorventes e outros resíduos.",
+        "resumo": {
+          "disponivel": 7,
+          "indisponivel": 0,
+          "nao_informado": 0
+        }
+      },
+      {
+        "id": "05",
+        "nome": "Tranca na porta",
+        "descricao": "Possibilidade de trancar a porta por dentro.",
+        "resumo": {
+          "disponivel": 6,
+          "indisponivel": 1,
+          "nao_informado": 0
+        }
+      },
+      {
+        "id": "06",
+        "nome": "Acessibilidade",
+        "descricao": "Estrutura adaptada para pessoas com deficiência ou mobilidade reduzida.",
+        "resumo": {
+          "disponivel": 4,
+          "indisponivel": 2,
+          "nao_informado": 1
+        }
+      },
+      {
+        "id": "07",
+        "nome": "Privacidade",
+        "descricao": "Proteção contra exposição visual indevida.",
+        "resumo": {
+          "disponivel": 7,
+          "indisponivel": 0,
+          "nao_informado": 0
+        }
+      }
+    ]
+  },
+  "orientacoes_sobre_cuidados": {
+    "estrutura": [
+      "Ícone ilustrativo",
+      "Título",
+      "Breve descrição",
+      "Orientações práticas",
+      "Dicas adicionais",
+      "Alertas quando necessários",
+      "Fontes oficiais"
+    ],
+    "itens": [
+      {
+        "id": "01",
+        "nome": "Como utilizar um absorvente",
+        "descricao": "Como colocar, ajustar e retirar o absorvente externo.",
+        "icone": "absorvente",
+        "orientacoes_praticas": [
+          "Lave as mãos e abra a embalagem. Retire a fita que cobre a parte adesiva.",
+          "Cole a parte adesiva no centro do forro da calcinha. A superfície macia fica em contato com o corpo. Se houver abas, dobre-as por baixo do tecido e fixe-as.",
+          "Vista a calcinha e confira se o absorvente está alinhado e sem dobras. Para retirar, solte as abas, descole devagar, descarte e lave as mãos."
+        ],
+        "dicas_adicionais": [
+          "Se houver vazamento sempre do mesmo lado, observe a posição e experimente outro comprimento."
+        ],
+        "alertas": [
+          "Se a pele arder ou coçar, troque de produto. Procure a UBS se a irritação persistir."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Periods",
+            "url": "https://www.nhs.uk/conditions/periods/"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+            "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+          },
+          {
+            "instituicao": "Healthdirect Australia",
+            "titulo": "Menstruation (periods)",
+            "url": "https://www.healthdirect.gov.au/conditions/female-health/menstruation"
+          }
+        ]
+      },
+      {
+        "id": "02",
+        "nome": "Como descartar produtos menstruais",
+        "descricao": "Descarte adequado, higiene e cuidados ambientais.",
+        "icone": "lixeira",
+        "orientacoes_praticas": [
+          "Depois de lavar as mãos, enrole o absorvente usado com a parte suja para dentro. Embrulhe o produto descartável na própria embalagem ou em papel.",
+          "Coloque absorventes externos, internos e aplicadores usados na lixeira de resíduos comuns. Lave as mãos ao terminar.",
+          "Se não houver lixeira, guarde o descarte em um saquinho fechado até encontrar uma. Separe os reutilizáveis usados para lavar conforme as instruções."
+        ],
+        "dicas_adicionais": [
+          "Leve um saco extra na bolsa para evitar contato com produtos limpos."
+        ],
+        "alertas": [
+          "Não jogue absorventes ou aplicadores no vaso sanitário. Eles podem entupir a tubulação."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "FDA",
+            "titulo": "The Facts on Tampons and Tampon Safety",
+            "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+            "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+          }
+        ]
+      },
+      {
+        "id": "03",
+        "nome": "Cuidados com a higiene íntima",
+        "descricao": "Higienização da região íntima, produtos adequados e cuidados diários.",
+        "icone": "gota",
+        "orientacoes_praticas": [
+          "Lave as mãos antes e depois de trocar o produto menstrual.",
+          "Durante o banho, lave suavemente a vulva, a parte externa da região íntima, com água. A vagina é o canal interno e não precisa de lavagem por dentro.",
+          "Seque sem esfregar. Após usar o banheiro, limpe da frente para trás e troque a roupa íntima se estiver úmida."
+        ],
+        "dicas_adicionais": [
+          "Prefira produtos sem perfume. É possível tomar banho normalmente durante a menstruação."
+        ],
+        "alertas": [
+          "Evite duchas e desodorantes íntimos. Se notar odor diferente persistente, corrimento incomum, dor ou ardência, procure avaliação."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+            "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+          },
+          {
+            "instituicao": "Healthdirect Australia",
+            "titulo": "Menstruation (periods)",
+            "url": "https://www.healthdirect.gov.au/conditions/female-health/menstruation"
+          }
+        ]
+      },
+      {
+        "id": "04",
+        "nome": "Tipos de produtos menstruais",
+        "descricao": "Absorventes externos, internos e reutilizáveis, coletores, discos e calcinhas menstruais.",
+        "icone": "produtos",
+        "orientacoes_praticas": [
+          "Para uso externo, o absorvente descartável adere à calcinha. O de pano é lavável. A calcinha menstrual tem uma camada absorvente integrada.",
+          "O absorvente interno fica na vagina e absorve o sangue. É de uso único. Escolha a menor absorção suficiente para seu fluxo.",
+          "Coletores e discos recolhem o sangue dentro da vagina. Confira se o modelo é descartável ou reutilizável e siga as instruções de colocação, retirada e limpeza."
+        ],
+        "dicas_adicionais": [
+          "Considere custo, conforto, acesso à água e privacidade para a troca. Você pode preferir produtos diferentes em dias diferentes."
+        ],
+        "alertas": [
+          "Não force a inserção. Se não conseguir retirar um produto interno, procure atendimento no mesmo dia."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "FDA",
+            "titulo": "The Facts on Tampons and Tampon Safety",
+            "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Periods",
+            "url": "https://www.nhs.uk/conditions/periods/"
+          },
+          {
+            "instituicao": "FDA",
+            "titulo": "Menstrual Cups",
+            "url": "https://www.fda.gov/medical-devices/menstrual-product-options-facts-and-safe-use/menstrual-cups"
+          }
+        ]
+      },
+      {
+        "id": "05",
+        "nome": "Cuidados durante a menstruação fora de casa",
+        "descricao": "Imprevistos, vazamentos, falta de absorventes e preparo de um kit de emergência.",
+        "icone": "bolsa",
+        "orientacoes_praticas": [
+          "Antes de sair, separe absorventes suficientes para as trocas, uma calcinha limpa, papel e sacos para descarte e roupa usada.",
+          "Se a menstruação começar de surpresa, procure um banheiro e peça um absorvente a alguém de confiança ou na recepção de um serviço próximo.",
+          "Se houver vazamento, troque o produto e a roupa úmida assim que puder. Guarde a peça usada separadamente e lave as mãos."
+        ],
+        "dicas_adicionais": [
+          "No HerShield, confira água, tranca e acessibilidade. Na demonstração, os locais e estoques são fictícios. Confirme a disponibilidade com o serviço real."
+        ],
+        "alertas": [
+          "Se o sangramento vier com sensação de desmaio, peça ajuda imediatamente. Não saia sozinha para procurar outro ponto."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+            "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+          },
+          {
+            "instituicao": "MedlinePlus (NIH)",
+            "titulo": "Vaginal or uterine bleeding",
+            "url": "https://medlineplus.gov/ency/article/007496.htm"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          }
+        ]
+      },
+      {
+        "id": "06",
+        "nome": "Quando trocar o absorvente",
+        "descricao": "Frequência de troca conforme o fluxo e o tipo de produto.",
+        "icone": "relogio",
+        "orientacoes_praticas": [
+          "Troque o absorvente externo a cada poucas horas. Como referência, programe a troca em cerca de 6 horas ou antes se ficar úmido, cheio ou desconfortável.",
+          "Troque o absorvente interno a cada 4 a 8 horas. Nunca ultrapasse 8 horas com o mesmo produto. Se for dormir por mais tempo, use uma opção externa.",
+          "Para calcinha menstrual, disco ou coletor, respeite o limite do fabricante. Troque ou esvazie antes se atingir a capacidade."
+        ],
+        "dicas_adicionais": [
+          "Um lembrete discreto ajuda nos dias corridos. Lave as mãos antes e depois da troca."
+        ],
+        "alertas": [
+          "Febre súbita, vômitos, diarreia, tontura ou manchas na pele durante ou logo após o uso de absorvente interno podem indicar choque tóxico. Retire-o se ainda estiver usando e procure emergência imediatamente."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "FDA",
+            "titulo": "The Facts on Tampons and Tampon Safety",
+            "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+            "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+          },
+          {
+            "instituicao": "FDA",
+            "titulo": "Menstrual Cups",
+            "url": "https://www.fda.gov/medical-devices/menstrual-product-options-facts-and-safe-use/menstrual-cups"
+          }
+        ]
+      },
+      {
+        "id": "07",
+        "nome": "Quais roupas utilizar durante a menstruação",
+        "descricao": "Roupas e tecidos que proporcionam conforto.",
+        "icone": "roupa",
+        "orientacoes_praticas": [
+          "Escolha roupas que permitam sentar, caminhar e se movimentar sem atrito. Não há cor obrigatória.",
+          "Prefira roupa íntima respirável, como algodão, com ajuste que mantenha o absorvente no lugar sem apertar.",
+          "Se estiver inchada, experimente um cós flexível. Troque peças molhadas ou suadas por peças secas."
+        ],
+        "dicas_adicionais": [
+          "Uma troca de roupa íntima na bolsa pode facilitar o dia fora de casa."
+        ],
+        "alertas": [
+          "Se a roupa estiver causando assaduras, reduza o atrito. Procure avaliação se aparecerem feridas ou a irritação não melhorar."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+            "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+          }
+        ]
+      },
+      {
+        "id": "08",
+        "nome": "O que evitar durante a menstruação",
+        "descricao": "Hábitos que causam desconforto, práticas inadequadas de higiene e mitos menstruais.",
+        "icone": "cuidados",
+        "orientacoes_praticas": [
+          "Evite manter o produto saturado em contato com a pele. Troque-o mesmo em dias de fluxo leve.",
+          "Não reutilize produtos descartáveis nem faça duchas vaginais. Evite produtos perfumados na vulva.",
+          "Não é necessário suspender o banho ou toda atividade física. Se estiver confortável, caminhe ou faça alongamentos leves."
+        ],
+        "dicas_adicionais": [
+          "Adapte sua rotina ao que você sente. Se um exercício aumentar a dor, pare e descanse."
+        ],
+        "alertas": [
+          "Não ignore dor intensa ou pior que a habitual, especialmente se não melhorar com as medidas habituais. Procure atendimento no mesmo dia."
+        ],
+        "fontes": [
+          {
+            "instituicao": "CDC",
+            "titulo": "Healthy Habits: Menstrual Hygiene",
+            "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+          },
+          {
+            "instituicao": "FDA",
+            "titulo": "The Facts on Tampons and Tampon Safety",
+            "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Period pain",
+            "url": "https://www.nhs.uk/conditions/period-pain/"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+            "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+          }
+        ]
+      },
+      {
+        "id": "09",
+        "nome": "Alimentação durante a menstruação",
+        "descricao": "Hidratação, alimentação equilibrada e conforto durante a menstruação.",
+        "icone": "alimentacao",
+        "orientacoes_praticas": [
+          "Beba água ao longo do dia e mantenha refeições regulares. Se sentir o abdômen cheio, experimente porções menores com mais frequência.",
+          "Varie os alimentos. Feijão, lentilha, verduras verde-escuras e carnes são fontes de ferro que podem fazer parte das refeições.",
+          "Se perceber que bebidas gaseificadas pioram o inchaço, reduza o consumo e observe a diferença."
+        ],
+        "dicas_adicionais": [
+          "Uma opção simples é combinar arroz, feijão, verduras e uma fruta. Registre o que funciona para você, sem excluir grupos inteiros de alimentos por conta própria."
+        ],
+        "alertas": [
+          "Fluxo intenso com cansaço ou palidez merece avaliação. A alimentação sozinha pode não corrigir anemia. Não inicie suplemento de ferro sem orientação."
+        ],
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Iron deficiency anaemia",
+            "url": "https://www.nhs.uk/conditions/iron-deficiency-anaemia/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "PMS (premenstrual syndrome)",
+            "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Bloating",
+            "url": "https://www.nhs.uk/conditions/bloating/"
+          }
+        ]
+      },
+      {
+        "id": "10",
+        "nome": "Como monitorar seu ciclo menstrual",
+        "descricao": "Registro de datas, duração, intensidade do fluxo, sintomas e sangramentos de escape.",
+        "icone": "calendario",
+        "orientacoes_praticas": [
+          "Marque o primeiro dia da menstruação como dia 1. Conte até o dia anterior à próxima menstruação. Se ela começar dia 2 e a seguinte dia 30 do mesmo mês, o ciclo durou 28 dias.",
+          "Anote o último dia do sangramento, o fluxo diário, a frequência das trocas, a dor e o impacto nas atividades.",
+          "Registre manchas fora da menstruação separadamente, com data, quantidade e sintomas. Se não souber se foi escape, anote essa dúvida."
+        ],
+        "dicas_adicionais": [
+          "Use papel ou um registro privado e compare vários ciclos. Leve as anotações à consulta. A previsão da próxima data é uma estimativa."
+        ],
+        "alertas": [
+          "Procure avaliação para sangramento entre menstruações ou após relação. Atraso com sangramento diferente e dor abdominal exige avaliação urgente, mesmo sem teste positivo."
+        ],
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Periods",
+            "url": "https://www.nhs.uk/conditions/periods/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Vaginal bleeding between periods or after sex",
+            "url": "https://www.nhs.uk/conditions/vaginal-bleeding-between-periods-or-after-sex/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Irregular periods",
+            "url": "https://www.nhs.uk/conditions/irregular-periods/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "PMS (premenstrual syndrome)",
+            "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Ectopic pregnancy – Symptoms",
+            "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/"
+          }
+        ]
+      }
+    ]
+  },
+  "sintomas": {
+    "estrutura": [
+      "Ícone ilustrativo",
+      "Nome do sintoma",
+      "O que é",
+      "Possíveis causas",
+      "O que fazer para aliviar",
+      "Quando procurar atendimento médico",
+      "Fontes oficiais"
+    ],
+    "classificacao_sugerida": [
+      {
+        "id": "01",
+        "nome": "Autocuidado",
+        "descricao": "Orientações para desconfortos leves."
+      },
+      {
+        "id": "02",
+        "nome": "Atenção",
+        "descricao": "Recomendação de avaliação profissional."
+      },
+      {
+        "id": "03",
+        "nome": "Urgência",
+        "descricao": "Orientação para buscar atendimento imediato."
+      }
+    ],
+    "criterio": "Considerar intensidade, duração e sintomas associados, sem diagnósticos automáticos.",
+    "itens": [
+      {
+        "id": "01",
+        "nome": "Cólicas menstruais",
+        "descricao": "Intensidade da dor, duração, medidas de alívio e quando procurar atendimento.",
+        "icone": "colica",
+        "o_que_e": "Dor em aperto no baixo ventre antes ou no início da menstruação. Pode alcançar as costas e as coxas.",
+        "possiveis_causas": [
+          "Contrações do útero durante a menstruação.",
+          "Endometriose, adenomiose, miomas ou infecção pélvica também podem causar dor."
+        ],
+        "o_que_fazer": [
+          "Aplique uma bolsa morna envolta em tecido e evite calor que queime a pele.",
+          "Experimente banho morno, massagem suave ou caminhada leve se for confortável."
+        ],
+        "quando_procurar_atendimento": "Marque consulta se a dor atrapalhar a rotina, piorar a cada ciclo ou surgir ao urinar, evacuar ou ter relações.",
+        "urgencia": "Procure atendimento hoje se a dor for forte ou pior que o habitual e não aliviar. Dor súbita intensa com desmaio ou possível gravidez é emergência.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Period pain",
+            "url": "https://www.nhs.uk/conditions/period-pain/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Ectopic pregnancy – Symptoms",
+            "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          }
+        ]
+      },
+      {
+        "id": "02",
+        "nome": "Sangramento intenso",
+        "descricao": "Como identificar fluxo excessivo e situações que exigem atenção.",
+        "icone": "fluxo",
+        "o_que_e": "Fluxo que interfere na rotina. Trocas por saturação a cada 1 ou 2 horas, vazamentos frequentes, coágulos grandes ou sangramento por mais de 7 dias são pistas.",
+        "possiveis_causas": [
+          "Miomas, adenomiose e alterações da coagulação.",
+          "Alguns medicamentos, como anticoagulantes, podem aumentar o fluxo."
+        ],
+        "o_que_fazer": [
+          "Registre quantos produtos ficaram completamente encharcados e em quanto tempo.",
+          "Se sentir fraqueza, sente-se ou deite-se e peça companhia. Não suspenda medicamentos prescritos por conta própria."
+        ],
+        "quando_procurar_atendimento": "Procure a UBS se o fluxo atrapalhar suas atividades, durar mais de uma semana ou vier com cansaço. Pode ser necessário investigar anemia.",
+        "urgencia": "Se encharcar um absorvente por hora por 2 horas seguidas, procure pronto atendimento agora. Com desmaio, tontura intensa ou falta de ar, ligue 192 sem esperar esse prazo.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Heavy periods",
+            "url": "https://www.nhs.uk/conditions/heavy-periods/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Iron deficiency anaemia",
+            "url": "https://www.nhs.uk/conditions/iron-deficiency-anaemia/"
+          },
+          {
+            "instituicao": "MedlinePlus (NIH)",
+            "titulo": "Vaginal or uterine bleeding",
+            "url": "https://medlineplus.gov/ency/article/007496.htm"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          }
+        ]
+      },
+      {
+        "id": "03",
+        "nome": "Sangramento de escape (fora do período menstrual)",
+        "descricao": "Possíveis causas e quando buscar avaliação médica.",
+        "icone": "escape",
+        "o_que_e": "Manchas ou sangramento entre menstruações. Pode haver apenas uma marca na roupa íntima. A quantidade e a cor não revelam a causa.",
+        "possiveis_causas": [
+          "Uso de contraceptivos hormonais, pólipos ou miomas.",
+          "Infecções sexualmente transmissíveis e alterações relacionadas à gravidez também precisam ser consideradas."
+        ],
+        "o_que_fazer": [
+          "Anote data, quantidade, duração, dor, relação com atividade sexual e uso de contraceptivos.",
+          "Se houver possibilidade de gravidez, faça um teste. Não espere o resultado para buscar ajuda se houver dor."
+        ],
+        "quando_procurar_atendimento": "Mesmo que seja pouco ou pare sozinho, marque avaliação para sangramento entre ciclos ou após relação. Após a menopausa, qualquer sangramento deve ser investigado.",
+        "urgencia": "Possível gravidez com sangramento e dor abdominal ou pélvica exige avaliação urgente. Dor súbita forte, dor na ponta do ombro com mal-estar ou desmaio exigem emergência imediata.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Vaginal bleeding between periods or after sex",
+            "url": "https://www.nhs.uk/conditions/vaginal-bleeding-between-periods-or-after-sex/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Ectopic pregnancy – Symptoms",
+            "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/"
+          },
+          {
+            "instituicao": "MedlinePlus (NIH)",
+            "titulo": "Vaginal or uterine bleeding",
+            "url": "https://medlineplus.gov/ency/article/007496.htm"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          }
+        ]
+      },
+      {
+        "id": "04",
+        "nome": "Menstruação irregular",
+        "descricao": "Alterações na frequência, duração e intervalo entre menstruações.",
+        "icone": "ciclo",
+        "o_que_e": "O intervalo entre os inícios das menstruações varia. Em adultas, ciclos repetidamente menores que 21 ou maiores que 35 dias merecem atenção. A idade e o uso de hormônios influenciam o padrão.",
+        "possiveis_causas": [
+          "Puberdade, proximidade da menopausa, gravidez ou contraceptivos hormonais.",
+          "Estresse, mudanças de peso, exercício excessivo, alterações da tireoide ou síndrome dos ovários policísticos."
+        ],
+        "o_que_fazer": [
+          "Registre o primeiro dia de cada menstruação e compare os intervalos.",
+          "Se houver atraso e possibilidade de gravidez, faça um teste. Anote mudanças recentes na rotina e nos medicamentos."
+        ],
+        "quando_procurar_atendimento": "Procure a UBS se seu padrão mudou, se a irregularidade persistir ou se o sangramento durar mais de 7 dias.",
+        "urgencia": "Não espere o próximo ciclo se houver atraso com sangramento diferente e dor pélvica. Procure atendimento urgente para descartar complicações da gravidez.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Irregular periods",
+            "url": "https://www.nhs.uk/conditions/irregular-periods/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Vaginal bleeding between periods or after sex",
+            "url": "https://www.nhs.uk/conditions/vaginal-bleeding-between-periods-or-after-sex/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Ectopic pregnancy – Symptoms",
+            "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/"
+          }
+        ]
+      },
+      {
+        "id": "05",
+        "nome": "Tontura e fraqueza",
+        "descricao": "Possíveis causas, cuidados imediatos e relação com a perda de sangue.",
+        "icone": "tontura",
+        "o_que_e": "Sensação de instabilidade, cabeça leve, falta de energia ou de que vai desmaiar. Pode ter causas sem relação com o ciclo.",
+        "possiveis_causas": [
+          "Desidratação ou queda da pressão ao levantar.",
+          "Perda de sangue e anemia por falta de ferro, especialmente com fluxo intenso."
+        ],
+        "o_que_fazer": [
+          "Deite-se em local seguro até a tontura passar. Levante-se devagar e beba água se estiver plenamente consciente.",
+          "Evite dirigir, subir escadas ou operar máquinas enquanto estiver tonta. Peça ajuda para se deslocar."
+        ],
+        "quando_procurar_atendimento": "Marque avaliação se isso se repetir ou persistir, sobretudo com palidez, cansaço, palpitações ou fluxo intenso.",
+        "urgencia": "Com sangramento importante e tontura, procure emergência imediatamente. Em caso de desmaio, falta de ar intensa, dor no peito ou fraqueza súbita de um lado, ligue 192.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Dizziness",
+            "url": "https://www.nhs.uk/conditions/dizziness/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Iron deficiency anaemia",
+            "url": "https://www.nhs.uk/conditions/iron-deficiency-anaemia/"
+          },
+          {
+            "instituicao": "MedlinePlus (NIH)",
+            "titulo": "Vaginal or uterine bleeding",
+            "url": "https://medlineplus.gov/ency/article/007496.htm"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Headaches",
+            "url": "https://www.nhs.uk/conditions/headaches/"
+          }
+        ]
+      },
+      {
+        "id": "06",
+        "nome": "Dores de cabeça",
+        "descricao": "Relação com o ciclo, medidas de alívio e sinais de atenção.",
+        "icone": "cabeca",
+        "o_que_e": "A dor pode surgir antes ou durante a menstruação. Observe se pulsa, se há náusea e se luz ou barulho incomodam.",
+        "possiveis_causas": [
+          "Variações hormonais podem desencadear enxaqueca.",
+          "Estresse, desidratação e refeições puladas também podem contribuir."
+        ],
+        "o_que_fazer": [
+          "Beba água, faça refeições regulares e descanse em um ambiente confortável.",
+          "Reduza o tempo diante de telas se piorar a dor. Anote frequência, duração e relação com o ciclo."
+        ],
+        "quando_procurar_atendimento": "Procure avaliação se as crises se repetirem, piorarem ou prejudicarem a rotina.",
+        "urgencia": "Ligue 192 se a dor começar de repente com intensidade extrema ou vier com confusão, alteração da fala, perda de visão ou fraqueza de um lado. Febre alta e rigidez na nuca também exigem emergência.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Headaches",
+            "url": "https://www.nhs.uk/conditions/headaches/"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          }
+        ]
+      },
+      {
+        "id": "07",
+        "nome": "Sinais de alerta",
+        "descricao": "Situações que exigem atendimento imediato ou avaliação profissional.",
+        "icone": "alerta",
+        "o_que_e": "Alguns sinais exigem ação rápida, mesmo quando o sangramento parece menstrual. Não é preciso identificar a causa antes de pedir ajuda.",
+        "possiveis_causas": [
+          "Perda importante de sangue ou uma complicação da gravidez.",
+          "Infecção grave, inclusive a rara síndrome do choque tóxico associada ao uso de absorvente interno."
+        ],
+        "o_que_fazer": [
+          "Interrompa a atividade, peça companhia e não dirija se estiver passando mal. Informe quando começou, o volume de sangue e se há chance de gravidez.",
+          "Se usar absorvente interno e tiver febre súbita com vômitos, diarreia, tontura ou manchas na pele, retire-o se possível e vá imediatamente à emergência."
+        ],
+        "quando_procurar_atendimento": "Busque avaliação urgente se houver possível gravidez com dor e sangramento ou se encharcar um absorvente por hora por 2 horas consecutivas.",
+        "urgencia": "Ligue 192 no Brasil se houver desmaio, dificuldade intensa para respirar, confusão, sangramento com fraqueza acentuada ou dor abdominal súbita intensa com mal-estar. Não espere completar duas horas nesses casos.",
+        "fontes": [
+          {
+            "instituicao": "FDA",
+            "titulo": "The Facts on Tampons and Tampon Safety",
+            "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Ectopic pregnancy – Symptoms",
+            "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          },
+          {
+            "instituicao": "MedlinePlus (NIH)",
+            "titulo": "Vaginal or uterine bleeding",
+            "url": "https://medlineplus.gov/ency/article/007496.htm"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Headaches",
+            "url": "https://www.nhs.uk/conditions/headaches/"
+          }
+        ]
+      },
+      {
+        "id": "08",
+        "nome": "Inchaço",
+        "descricao": "Retenção de líquidos, desconforto abdominal e medidas de alívio.",
+        "icone": "inchaco",
+        "o_que_e": "Sensação de barriga cheia, distendida ou apertada que pode aparecer nos dias anteriores à menstruação.",
+        "possiveis_causas": [
+          "Mudanças associadas à tensão pré-menstrual (TPM).",
+          "Gases, prisão de ventre ou intolerâncias alimentares também podem causar distensão."
+        ],
+        "o_que_fazer": [
+          "Tente refeições menores, água ao longo do dia e caminhadas leves.",
+          "Coma devagar e observe se bebidas gaseificadas pioram o desconforto. Registre se melhora após a menstruação."
+        ],
+        "quando_procurar_atendimento": "Procure avaliação se o inchaço for frequente, persistir após o ciclo ou vier com perda de peso sem explicação ou sangue nas fezes.",
+        "urgencia": "Procure atendimento hoje se houver vômitos, febre ou incapacidade de evacuar ou eliminar gases. Dor abdominal intensa de início súbito ou dificuldade grave para respirar exige emergência imediata.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "PMS (premenstrual syndrome)",
+            "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/"
+          },
+          {
+            "instituicao": "NHS",
+            "titulo": "Bloating",
+            "url": "https://www.nhs.uk/conditions/bloating/"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          }
+        ]
+      },
+      {
+        "id": "09",
+        "nome": "Sensibilidade nos seios",
+        "descricao": "Alterações hormonais e cuidados para maior conforto.",
+        "icone": "seios",
+        "o_que_e": "Dor, peso ou sensibilidade que costuma afetar as duas mamas antes da menstruação e melhorar quando ela termina.",
+        "possiveis_causas": [
+          "Mudanças hormonais do ciclo ou gravidez.",
+          "Alguns medicamentos, lesões musculares e inflamações da mama."
+        ],
+        "o_que_fazer": [
+          "Se for confortável, use um sutiã com boa sustentação e tamanho adequado.",
+          "Observe se a dor é localizada ou difusa, se atinge uma ou ambas as mamas e em quais dias aparece."
+        ],
+        "quando_procurar_atendimento": "Marque consulta se a dor não melhorar ou mudar de padrão. Procure avaliação rápida para caroço duro, secreção com sangue, retração do mamilo ou alterações da pele.",
+        "urgencia": "Procure atendimento no mesmo dia se a mama ficar quente, vermelha ou inchada, especialmente com febre ou calafrios.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "Breast pain",
+            "url": "https://www.nhs.uk/conditions/breast-pain/"
+          }
+        ]
+      },
+      {
+        "id": "10",
+        "nome": "Mudanças de humor",
+        "descricao": "Alterações emocionais, irritabilidade, ansiedade e bem-estar emocional.",
+        "icone": "humor",
+        "o_que_e": "Irritabilidade, tristeza, ansiedade ou oscilações emocionais podem aparecer antes da menstruação. Observe se melhoram quando ela começa e como afetam sua vida.",
+        "possiveis_causas": [
+          "Sensibilidade às mudanças hormonais da TPM.",
+          "Sintomas muito intensos podem ocorrer no transtorno disfórico pré-menstrual. Outras condições emocionais também precisam ser avaliadas."
+        ],
+        "o_que_fazer": [
+          "Tente manter horários de sono, atividade física confortável e pausas para relaxar. Converse com alguém de confiança.",
+          "Anote humor, sono e impacto nas atividades por pelo menos dois ciclos, se possível. Não adie a busca por apoio para terminar o registro."
+        ],
+        "quando_procurar_atendimento": "Procure a UBS se os sintomas afetarem estudo, trabalho ou relações, ou persistirem ao longo do mês.",
+        "urgencia": "Se pensar em se machucar ou tirar a própria vida, procure ajuda imediata e fique com alguém de confiança. Em risco imediato, ligue 192 ou vá à emergência acompanhada.",
+        "fontes": [
+          {
+            "instituicao": "NHS",
+            "titulo": "PMS (premenstrual syndrome)",
+            "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/"
+          },
+          {
+            "instituicao": "Ministério da Saúde do Brasil",
+            "titulo": "SAMU 192",
+            "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+          }
+        ]
+      }
+    ]
+  },
+  "problemas_de_atendimento": {
+    "categorias": [
+      {
+        "id": "01",
+        "nome": "Absorventes indisponíveis",
+        "descricao": "O estabelecimento está sem absorventes para distribuição."
+      },
+      {
+        "id": "02",
+        "nome": "Estabelecimento fechado",
+        "descricao": "O local está fechado durante o horário informado."
+      },
+      {
+        "id": "03",
+        "nome": "Banheiro interditado",
+        "descricao": "Banheiro em manutenção, interditado ou indisponível."
+      },
+      {
+        "id": "04",
+        "nome": "Falta de materiais de higiene",
+        "descricao": "Faltam sabonete, papel higiênico ou outros materiais essenciais."
+      },
+      {
+        "id": "05",
+        "nome": "Falta de privacidade",
+        "descricao": "Falta de tranca, portas danificadas ou outras condições que comprometem a privacidade."
+      },
+      {
+        "id": "06",
+        "nome": "Atendimento recusado",
+        "descricao": "Recusa de entrega de absorventes ou de acesso ao banheiro."
+      },
+      {
+        "id": "07",
+        "nome": "Local não encontrado",
+        "descricao": "Endereço incorreto, estabelecimento inexistente ou dificuldade de localização."
+      },
+      {
+        "id": "08",
+        "nome": "Outros",
+        "descricao": "Problemas fora das categorias anteriores."
+      }
+    ],
+    "formulario": {
+      "estabelecimento_id": {
+        "selecao": "automática ou manual",
+        "obrigatorio": true
+      },
+      "categorias_ids": {
+        "multipla": true,
+        "minimo": 1
+      },
+      "descricao": {
+        "obrigatorio": false,
+        "max_caracteres": 300
+      },
+      "especificar_outros": {
+        "exibir_para_categoria": "08"
+      },
+      "data_hora": {
+        "automatica": true
+      }
+    },
+    "privacidade": [
+      "Permitir relatos sem cadastro.",
+      "Não solicitar nome, CPF, telefone ou e-mail.",
+      "Orientar a usuária a não incluir dados pessoais na descrição.",
+      "Verificar relatos antes de alterar informações públicas."
+    ],
+    "confirmacao": "Obrigada por contribuir! Seu relato nos ajuda a manter as informações atualizadas e a melhorar a experiência de outras mulheres."
+  }
+}

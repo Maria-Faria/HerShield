@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D3145" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+<clipPath id="gap"><path stroke="none" d="M0 0H1.6L24 22.4V0ZM0 1.6V24H22.4Z"/></clipPath><g clip-path="url(#gap)">
+<path d="M2 12Q12 .8 22 12Q12 23.2 2 12Z"/>
+<circle cx="12" cy="12" r="3.85"/>
+</g><path d="M4.6 4.6 19.4 19.4"/>
+</svg>
