@@ -1,9 +1,10 @@
 {
   "projeto": "HerShield",
-  "versao": "1.1",
+  "versao": "1.2",
   "observacoes": [
     "Pontos de apoio, estoques e recursos fictícios para demonstração.",
     "Zero kits indica indisponibilidade. Sem banheiro, recursos_banheiro é null. Caso contrário, as chaves correspondem aos IDs dos recursos.",
+    "Horários de funcionamento fictícios, no horário de Brasília (America/Sao_Paulo). Horário null indica que o ponto não abre nesse dia. O intervalo 00:00–23:59 indica funcionamento 24 horas.",
     "Conteúdo educativo. Não substitui avaliação profissional. Em emergências no Brasil, ligue para o SAMU 192."
   ],
   "pontos_de_apoio": [
@@ -11,6 +12,17 @@
       "id": "01",
       "nome": "UBS Central",
       "bairro": "Centro",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "19:00"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "12:00"
+        },
+        "domingo": null
+      },
       "kits_absorventes": 15,
       "possui_banheiro": true,
       "recursos_banheiro": {
@@ -27,6 +39,17 @@
       "id": "02",
       "nome": "Centro Comunitário",
       "bairro": "Jardim América",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "08:00",
+          "fecha": "20:00"
+        },
+        "sabado": {
+          "abre": "09:00",
+          "fecha": "13:00"
+        },
+        "domingo": null
+      },
       "kits_absorventes": 8,
       "possui_banheiro": true,
       "recursos_banheiro": {
@@ -43,6 +66,17 @@
       "id": "03",
       "nome": "Biblioteca Municipal",
       "bairro": "Centro",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "09:00",
+          "fecha": "18:00"
+        },
+        "sabado": {
+          "abre": "09:00",
+          "fecha": "13:00"
+        },
+        "domingo": null
+      },
       "kits_absorventes": 0,
       "possui_banheiro": true,
       "recursos_banheiro": {
@@ -59,6 +93,20 @@
       "id": "04",
       "nome": "Farmácia Solidária",
       "bairro": "Vila Nova",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "08:00",
+          "fecha": "22:00"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "22:00"
+        },
+        "domingo": {
+          "abre": "09:00",
+          "fecha": "18:00"
+        }
+      },
       "kits_absorventes": 10,
       "possui_banheiro": false,
       "recursos_banheiro": null
@@ -67,6 +115,14 @@
       "id": "05",
       "nome": "UBS Tinga",
       "bairro": "Tinga",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "17:00"
+        },
+        "sabado": null,
+        "domingo": null
+      },
       "kits_absorventes": 5,
       "possui_banheiro": true,
       "recursos_banheiro": {
@@ -83,6 +139,17 @@
       "id": "06",
       "nome": "IFSP",
       "bairro": "Indaiá",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "23:00"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "12:00"
+        },
+        "domingo": null
+      },
       "kits_absorventes": 10,
       "possui_banheiro": true,
       "recursos_banheiro": {
@@ -99,6 +166,20 @@
       "id": "07",
       "nome": "Farmácia do Povo",
       "bairro": "Poiares",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "00:00",
+          "fecha": "23:59"
+        },
+        "sabado": {
+          "abre": "00:00",
+          "fecha": "23:59"
+        },
+        "domingo": {
+          "abre": "00:00",
+          "fecha": "23:59"
+        }
+      },
       "kits_absorventes": 20,
       "possui_banheiro": false,
       "recursos_banheiro": null
@@ -107,6 +188,14 @@
       "id": "08",
       "nome": "Escola Estadual",
       "bairro": "Martim",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "22:30"
+        },
+        "sabado": null,
+        "domingo": null
+      },
       "kits_absorventes": 8,
       "possui_banheiro": true,
       "recursos_banheiro": {
@@ -123,6 +212,20 @@
       "id": "09",
       "nome": "Comunidade Cultural",
       "bairro": "Aruan",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "13:00",
+          "fecha": "21:00"
+        },
+        "sabado": {
+          "abre": "09:00",
+          "fecha": "17:00"
+        },
+        "domingo": {
+          "abre": "09:00",
+          "fecha": "13:00"
+        }
+      },
       "kits_absorventes": 15,
       "possui_banheiro": false,
       "recursos_banheiro": null
@@ -131,6 +234,17 @@
       "id": "10",
       "nome": "Universidade",
       "bairro": "Centro",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:30",
+          "fecha": "22:30"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "12:00"
+        },
+        "domingo": null
+      },
       "kits_absorventes": 4,
       "possui_banheiro": true,
       "recursos_banheiro": {
@@ -150,7 +264,10 @@
     "com_absorventes": 9,
     "com_banheiro": 7,
     "com_ambos": 6,
-    "bairros": 8
+    "bairros": 8,
+    "abertos_sabado": 8,
+    "abertos_domingo": 3,
+    "funcionamento_24h": 1
   },
   "recursos_dos_banheiros": {
     "legenda": [

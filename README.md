@@ -63,7 +63,7 @@ No modo discreto, uma caixa substitui o ícone de absorvente e o código de reti
 
 ## Privacidade e limites
 
-- A escolha manual do ponto de apoio dispensa o acesso à localização do dispositivo.
+- O HerShield não acessa a localização do dispositivo; a busca é feita por cidade ou bairro.
 - Os registros de barreiras são organizados por categoria e apresentados de forma agregada.
 - O conteúdo sobre sintomas é educativo. O HerShield não realiza diagnóstico nem substitui atendimento profissional.
 - Os códigos de retirada valem apenas para os pontos participantes da demonstração e não têm vínculo com programas públicos.
