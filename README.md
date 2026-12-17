@@ -1,2 +1,69 @@
 # HerShield
-**HerShield** é uma aplicação web voltada à saúde e à dignidade menstrual, que facilita o acesso discreto a produtos de higiene, pontos de apoio e orientações de saúde, sem exigir cadastro ou monitoramento do ciclo menstrual. Desenvolvida para o Hackathon Tech Girls 2026.
+
+**Saúde e dignidade menstrual para mulheres**
+
+O HerShield é uma aplicação web pensada para ajudar mulheres a encontrar absorventes, localizar banheiros com os recursos de que precisam e consultar orientações sobre saúde menstrual. A proposta prevê acesso sem cadastro e sem acompanhamento do ciclo menstrual.
+
+> Projeto em desenvolvimento para o **Hackathon Tech Girls 2026**, na trilha de Saúde Pública. As funcionalidades descritas abaixo fazem parte do escopo do protótipo.
+
+## Por que o HerShield?
+
+Quando a menstruação chega de surpresa fora de casa, onde conseguir um absorvente? E como saber se há um banheiro por perto com água, sabonete e uma porta que tranque?
+
+O HerShield propõe reunir essas informações para que cada mulher possa escolher onde buscar apoio, seja durante o trabalho, em uma viagem ou no caminho de casa. Os locais participantes também poderão identificar quais recursos faltam e onde a demanda ficou sem atendimento.
+
+## Como funciona
+
+No primeiro acesso, a usuária escolhe o que precisa. Para encontrar produtos ou banheiros, ela pode pesquisar por cidade ou bairro e selecionar um ponto de apoio. As orientações educativas ficam disponíveis sem informar a localização.
+
+| Opção na tela inicial | O que a usuária pode fazer |
+| --- | --- |
+| **Preciso de absorvente** | Consultar o estoque dos pontos de apoio e reservar um kit para retirada. |
+| **Preciso me higienizar** | Filtrar banheiros por água, sabonete, tranca, lixeira e acessibilidade. |
+| **Dúvidas sobre cuidados** | Consultar orientações sobre higiene, uso e descarte de produtos menstruais. |
+| **Tenho dúvidas sobre sintomas** | Ler informações gerais sobre quando procurar atendimento profissional. |
+| **Não consegui atendimento** | Informar o que dificultou o acesso, sem se identificar ou escrever um relato. |
+
+## Exemplo de retirada
+
+Neste exemplo fictício, uma mulher está a caminho do trabalho e precisa de um absorvente.
+
+1. A usuária escolhe **Preciso de absorvente** e pesquisa pelo bairro onde está.
+2. Um centro comunitário próximo informa que há três kits disponíveis. A usuária reserva um deles.
+3. O sistema gera um código temporário de uso único. Dois kits continuam disponíveis para outras pessoas.
+4. No balcão do centro comunitário, a usuária mostra o código. A equipe valida a reserva, entrega o kit e registra a saída do estoque.
+
+Se a reserva expirar ou for cancelada, o kit volta a ficar disponível. Se faltar estoque, o sistema indica outro ponto de apoio ou, quando não houver alternativa, oferece um canal de contato com a equipe responsável.
+
+## Gestão dos pontos de apoio
+
+A equipe responsável poderá atualizar o estoque, registrar reposições e informar as condições dos banheiros. O painel reunirá contagens de retiradas, solicitações não atendidas e problemas de infraestrutura para orientar decisões de compra e manutenção.
+
+## Modo discreto
+
+Em locais públicos, a usuária pode trocar termos e ícones explícitos por alternativas mais neutras. O ícone e o texto no cabeçalho indicam **o que acontece ao tocar no botão**.
+
+| Modo atual | Botão exibido | Ação ao tocar |
+| --- | --- | --- |
+| Normal | Olho riscado · **Modo discreto** | Ativa o modo discreto. |
+| Discreto | Olho aberto · **Modo normal** | Restaura os textos e ícones originais. |
+
+A mudança é imediata, sem recarregar a página nem pedir confirmação. As ações continuam as mesmas nos dois modos.
+
+| Modo normal | Modo discreto |
+| --- | --- |
+| Preciso de absorvente | Preciso de um kit |
+| Preciso me higienizar | Encontrar banheiro |
+| Dúvidas sobre cuidados | Cuidados pessoais |
+| Tenho dúvidas sobre sintomas | Informações de saúde |
+| Não consegui atendimento | Relatar dificuldade |
+| Kit menstrual reservado | Reserva confirmada |
+
+No modo discreto, uma caixa substitui o ícone de absorvente e o código de retirada fica oculto até a usuária tocar em **Mostrar código**. Depois, ela pode tocar em **Ocultar código** sem sair do modo discreto.
+
+## Privacidade e limites
+
+- A escolha manual do ponto de apoio dispensa o acesso à localização do dispositivo.
+- Os registros de barreiras são organizados por categoria e apresentados de forma agregada.
+- O conteúdo sobre sintomas é educativo. O HerShield não realiza diagnóstico nem substitui atendimento profissional.
+- Os códigos de retirada valem apenas para os pontos participantes da demonstração e não têm vínculo com programas públicos.
