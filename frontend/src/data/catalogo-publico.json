@@ -1,0 +1,293 @@
+{
+  "pontos_de_apoio": [
+    {
+      "id": "01",
+      "nome": "UBS Central",
+      "bairro": "Centro",
+      "cidade": "Porto Lilás",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "19:00"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "12:00"
+        },
+        "domingo": null
+      },
+      "kits": 15,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "02",
+      "nome": "Centro Comunitário",
+      "bairro": "Jardim América",
+      "cidade": "Serra Violeta",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "08:00",
+          "fecha": "20:00"
+        },
+        "sabado": {
+          "abre": "09:00",
+          "fecha": "13:00"
+        },
+        "domingo": null
+      },
+      "kits": 8,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": false,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": false,
+        "07": true
+      }
+    },
+    {
+      "id": "03",
+      "nome": "Biblioteca Municipal",
+      "bairro": "Centro",
+      "cidade": "Porto Lilás",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "09:00",
+          "fecha": "18:00"
+        },
+        "sabado": {
+          "abre": "09:00",
+          "fecha": "13:00"
+        },
+        "domingo": null
+      },
+      "kits": 0,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "04",
+      "nome": "Farmácia Solidária",
+      "bairro": "Vila Nova",
+      "cidade": "Porto Lilás",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "08:00",
+          "fecha": "22:00"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "22:00"
+        },
+        "domingo": {
+          "abre": "09:00",
+          "fecha": "18:00"
+        }
+      },
+      "kits": 10,
+      "possui_banheiro": false,
+      "recursos_banheiro": null
+    },
+    {
+      "id": "05",
+      "nome": "UBS Tinga",
+      "bairro": "Tinga",
+      "cidade": "Serra Violeta",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "17:00"
+        },
+        "sabado": null,
+        "domingo": null
+      },
+      "kits": 5,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": false,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "06",
+      "nome": "Instituto Federal",
+      "bairro": "Indaiá",
+      "cidade": "Serra Violeta",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "23:00"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "12:00"
+        },
+        "domingo": null
+      },
+      "kits": 10,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": true,
+        "07": true
+      }
+    },
+    {
+      "id": "07",
+      "nome": "Farmácia do Povo",
+      "bairro": "Poiares",
+      "cidade": "Lagoa Magenta",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "00:00",
+          "fecha": "23:59"
+        },
+        "sabado": {
+          "abre": "00:00",
+          "fecha": "23:59"
+        },
+        "domingo": {
+          "abre": "00:00",
+          "fecha": "23:59"
+        }
+      },
+      "kits": 20,
+      "possui_banheiro": false,
+      "recursos_banheiro": null
+    },
+    {
+      "id": "08",
+      "nome": "Escola Estadual",
+      "bairro": "Martim",
+      "cidade": "Lagoa Magenta",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:00",
+          "fecha": "22:30"
+        },
+        "sabado": null,
+        "domingo": null
+      },
+      "kits": 8,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": false,
+        "03": true,
+        "04": true,
+        "05": false,
+        "06": false,
+        "07": true
+      }
+    },
+    {
+      "id": "09",
+      "nome": "Comunidade Cultural",
+      "bairro": "Aruan",
+      "cidade": "Serra Violeta",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "13:00",
+          "fecha": "21:00"
+        },
+        "sabado": {
+          "abre": "09:00",
+          "fecha": "17:00"
+        },
+        "domingo": {
+          "abre": "09:00",
+          "fecha": "13:00"
+        }
+      },
+      "kits": 15,
+      "possui_banheiro": false,
+      "recursos_banheiro": null
+    },
+    {
+      "id": "10",
+      "nome": "Universidade",
+      "bairro": "Centro",
+      "cidade": "Porto Lilás",
+      "horario_funcionamento": {
+        "segunda_a_sexta": {
+          "abre": "07:30",
+          "fecha": "22:30"
+        },
+        "sabado": {
+          "abre": "08:00",
+          "fecha": "12:00"
+        },
+        "domingo": null
+      },
+      "kits": 4,
+      "possui_banheiro": true,
+      "recursos_banheiro": {
+        "01": true,
+        "02": true,
+        "03": true,
+        "04": true,
+        "05": true,
+        "06": null,
+        "07": true
+      }
+    }
+  ],
+  "recursos_dos_banheiros": [
+    {
+      "id": "01",
+      "nome": "Água corrente"
+    },
+    {
+      "id": "02",
+      "nome": "Sabonete"
+    },
+    {
+      "id": "03",
+      "nome": "Papel higiênico"
+    },
+    {
+      "id": "04",
+      "nome": "Lixeira"
+    },
+    {
+      "id": "05",
+      "nome": "Tranca na porta"
+    },
+    {
+      "id": "06",
+      "nome": "Acessibilidade"
+    },
+    {
+      "id": "07",
+      "nome": "Privacidade"
+    }
+  ]
+}

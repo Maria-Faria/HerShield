@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens do HerShield para o Tailwind v4 (docs/design-system.md, seção 5.2).
+ * Os valores espelham src/design/tokens.ts, que continua sendo a referência das
+ * decisões D1–D9 (decididas pela usuária em 17/12). Se mudar um valor lá, mude aqui também:
+ * src/design/tokens.test.ts falha se os dois divergirem.
+ */
+@theme {
+  /* Cores da marca */
+  --color-marca-berinjela: #411942;
+  --color-marca-ameixa: #57134F;
+  --color-marca-framboesa: #B92C59;
+  --color-marca-rosa: #CA3C6D;
+
+  /* Cores de interface */
+  --color-fundo: #F2E2E0;
+  --color-superficie: #F9F2F9;
+  --color-lilas-100: #EEDBFB;
+  --color-lilas-200: #EED7FA;
+  --color-roxo-300: #C58AD9;
+  --color-roxo-400: #A65BC0;
+  --color-roxo-700: #7B209C;
+  --color-tinta: #21021E;
+  --color-icone: #35092F;
+  --color-icone-suave: #3D3145;
+  --color-divisor: #D3C2D4;
+  --color-coral: #FF7063;
+
+  /* Tela "Encontrar kit" (design system 1.3, v0.2) */
+  --color-lilas-50: #F4E8F8;
+  --color-borda-campo: #A65BC0; /* correção 1: o layout usa #C6A3DF (2.16:1), que falha WCAG 1.4.11 */
+  --color-borda-cartao: #D4B3E5;
+  --color-tinta-suave: #5C4A60;
+  --color-placeholder: #786A7D;
+  --color-disponivel-fundo: #CDF9DA;
+  --color-disponivel-texto: #004300;
+  --color-indisponivel-fundo: #FDE4E4;
+  --color-indisponivel-texto: #8A1C1C;
+  --color-nao-informado-fundo: #EDE6EE;
+  --color-nao-informado-texto: #4A3F4D;
+  --color-perigo: #B3261E; /* "0 kits disponíveis": 5.94:1 sobre a superfície #F9F2F9 */
+
+  /* Papéis semânticos (decisões D1, D7 e D8 em src/design/tokens.ts).
+     destaque e destaque-quadro: estado interativo do ItemMenu (D6). */
+  --color-destaque: #7B209C; /* D1_ROXO_DESTAQUE */
+  --color-destaque-quadro: #A65BC0; /* ícone branco: 4.30:1 */
+  --color-borda-secundario: #C58AD9; /* D7_BORDA_SECUNDARIO */
+  --color-pino: #B92C59; /* D8_PINO: rosa framboesa da marca */
+  --color-foco: #411942; /* anel de foco: 11.60:1 sobre o fundo, 14.56:1 sobre branco */
+
+  /* D2_FONTE */
+  --font-sans: Nunito, ui-sans-serif, system-ui, sans-serif;
+
+  /* Tipografia */
+  --text-titulo-tela: 2.25rem;
+  --text-titulo-tela--line-height: 2.625rem;
+  --text-titulo-tela--font-weight: 800;
+  --text-rotulo-menu: 1.25rem;
+  --text-rotulo-menu--line-height: 1.5rem;
+  --text-rotulo-menu--font-weight: 700;
+  --text-botao: 1.125rem;
+  --text-botao--line-height: 1.5rem;
+  --text-botao--font-weight: 700;
+  --text-cabecalho: 0.875rem;
+  --text-cabecalho--line-height: 1.25rem;
+  --text-cabecalho--font-weight: 500;
+  --text-corpo: 1rem;
+  --text-corpo--line-height: 1.5rem;
+  --text-corpo--font-weight: 400;
+
+  /* Raios */
+  --radius-cartao: 1rem;
+  --radius-bloco: 1.25rem;
+  --radius-quadro-icone: 0.875rem;
+
+  /* Espaços e alturas (o v4 usa --spacing-* também em w, h, size e min-h).
+     mt-15 (60 px) já vem da escala numérica padrão: 15 × 0.25rem. */
+  --spacing-margem-pagina: 1rem; /* D3_MARGEM_PAGINA */
+  --spacing-quadro-icone: 3.5rem; /* 56 px */
+  --spacing-item-menu: 4.25rem; /* 68 px, altura mínima do item */
+  --spacing-toque: 2.75rem; /* 44 px, alvo mínimo de toque */
+  --spacing-botao: 3.5rem;
+  --spacing-cabecalho: 5.625rem; /* 90 px */
+}
+
+@layer base {
+  /* Cabeçalho fixo (Cabecalho.tsx): o foco pelo Tab, os pulos de foco para o <h1>
+     e o "Pular para o conteúdo" param abaixo dele (WCAG 2.4.11). Usa a altura
+     cheia (90 px) mais uma folga, que cobre também a versão compacta. */
+  html {
+    scroll-padding-top: calc(var(--spacing-cabecalho) + 0.5rem);
+  }
+
+  body {
+    @apply bg-fundo font-sans text-tinta antialiased;
+  }
+
+  /* O v4 deixou o cursor padrão em botões; mantém a mãozinha como no v3. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/*
+ * D6 (decidida pela usuária em 17/12): o roxo do item do menu é um estado, não
+ * uma variante fixa. Aparece em hover (só em aparelhos com mouse, para não
+ * ficar preso depois de um toque), durante o toque ou clique (:active) e no
+ * foco pelo teclado (:focus-visible). Uso: `interativo:bg-destaque` no item e
+ * `group-interativo:...` nos filhos.
+ */
+@custom-variant interativo {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &:focus-visible {
+    @slot;
+  }
+  &:active {
+    @slot;
+  }
+}
+
+/* Foco visível padrão: anel de 3 px afastado 2 px do elemento.
+   O transition-colors do v4 também anima outline-color; aqui ele fica de fora
+   para o anel aparecer na hora, como no v3. */
+@utility foco {
+  &:focus-visible {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+    outline-style: solid;
+    outline-width: 3px;
+    outline-offset: 2px;
+    outline-color: var(--color-foco);
+  }
+}
