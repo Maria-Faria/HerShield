@@ -1,0 +1,35 @@
+# Segredos: nunca versionar. Só o modelo .env.example entra no Git.
+.env
+.env.*
+!.env.example
+
+# Dependências e builds (gerados localmente)
+node_modules/
+dist/
+vendor/
+
+# Dumps e backups de banco (podem conter dados de produção)
+# schema.sql, seed.sql e scripts/*.sql continuam versionados.
+*.sql.gz
+*.dump
+*dump*.sql
+backup*.sql
+*.bak
+database/dumps/
+
+# Chaves e certificados
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Relatórios de cobertura de testes
+coverage/
+
+# Arquivos do sistema
+.DS_Store
+
+# Configuração local do Claude Code (permissões da máquina)
+# .claude/agents/ e .claude/skills/ continuam versionados.
+.claude/settings.local.json
