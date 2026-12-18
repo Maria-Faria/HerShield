@@ -1,8 +1,9 @@
 {
   "projeto": "HerShield",
-  "versao": "1.2",
+  "versao": "1.3",
   "observacoes": [
     "Pontos de apoio, estoques e recursos fictícios para demonstração.",
+    "Cidades e bairros fictícios para demonstração, sem vínculo com municípios ou prefeituras reais.",
     "Zero kits indica indisponibilidade. Sem banheiro, recursos_banheiro é null. Caso contrário, as chaves correspondem aos IDs dos recursos.",
     "Horários de funcionamento fictícios, no horário de Brasília (America/Sao_Paulo). Horário null indica que o ponto não abre nesse dia. O intervalo 00:00–23:59 indica funcionamento 24 horas.",
     "Conteúdo educativo. Não substitui avaliação profissional. Em emergências no Brasil, ligue para o SAMU 192."
@@ -12,6 +13,7 @@
       "id": "01",
       "nome": "UBS Central",
       "bairro": "Centro",
+      "cidade": "Porto Lilás",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -39,6 +41,7 @@
       "id": "02",
       "nome": "Centro Comunitário",
       "bairro": "Jardim América",
+      "cidade": "Serra Violeta",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "08:00",
@@ -66,6 +69,7 @@
       "id": "03",
       "nome": "Biblioteca Municipal",
       "bairro": "Centro",
+      "cidade": "Porto Lilás",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "09:00",
@@ -93,6 +97,7 @@
       "id": "04",
       "nome": "Farmácia Solidária",
       "bairro": "Vila Nova",
+      "cidade": "Porto Lilás",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "08:00",
@@ -115,6 +120,7 @@
       "id": "05",
       "nome": "UBS Tinga",
       "bairro": "Tinga",
+      "cidade": "Serra Violeta",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -137,8 +143,9 @@
     },
     {
       "id": "06",
-      "nome": "IFSP",
+      "nome": "Instituto Federal",
       "bairro": "Indaiá",
+      "cidade": "Serra Violeta",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -166,6 +173,7 @@
       "id": "07",
       "nome": "Farmácia do Povo",
       "bairro": "Poiares",
+      "cidade": "Lagoa Magenta",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "00:00",
@@ -188,6 +196,7 @@
       "id": "08",
       "nome": "Escola Estadual",
       "bairro": "Martim",
+      "cidade": "Lagoa Magenta",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -212,6 +221,7 @@
       "id": "09",
       "nome": "Comunidade Cultural",
       "bairro": "Aruan",
+      "cidade": "Serra Violeta",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "13:00",
@@ -234,6 +244,7 @@
       "id": "10",
       "nome": "Universidade",
       "bairro": "Centro",
+      "cidade": "Porto Lilás",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:30",
@@ -265,6 +276,7 @@
     "com_banheiro": 7,
     "com_ambos": 6,
     "bairros": 8,
+    "cidades": 3,
     "abertos_sabado": 8,
     "abertos_domingo": 3,
     "funcionamento_24h": 1

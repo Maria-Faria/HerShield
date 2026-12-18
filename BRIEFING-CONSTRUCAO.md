@@ -3,7 +3,7 @@
 **Saúde e dignidade menstrual para mulheres**
 Hackathon Tech Girls 2026 · Trilha de Saúde Pública · Entrega individual até **21/12/2026, 23h59**
 
-Este documento junta o que dizem o `README.md`, o `HerShield-briefing.pdf` (v2.0) e o `catalogo_hershield.json` (v1.2). O nome oficial do produto é **HerShield**; o nome "Âmparo", que aparece no PDF, não é mais usado. Ele define **o que será construído**, **quais agentes** do Claude Code cuidam de cada parte e **quais skills** cada um usa.
+Este documento junta o que dizem o `README.md`, o `HerShield-briefing.pdf` (v2.0) e o `catalogo_hershield.json` (v1.3). O nome oficial do produto é **HerShield**; o nome "Âmparo", que aparece no PDF, não é mais usado. Ele define **o que será construído**, **quais agentes** do Claude Code cuidam de cada parte e **quais skills** cada um usa.
 
 ---
 
@@ -12,7 +12,7 @@ Este documento junta o que dizem o `README.md`, o `HerShield-briefing.pdf` (v2.0
 | Item | Definição |
 | --- | --- |
 | Proposta de valor | Promover saúde menstrual com informação confiável, acesso discreto a produtos, mapeamento de barreiras de infraestrutura e orientação sobre serviços de saúde, **sem acompanhar o ciclo menstrual**. |
-| Público | Qualquer mulher que precise de apoio menstrual, sem recorte por idade ou ocupação. Os pontos de apoio são os da cidade fictícia do catálogo (UBS, farmácias, escolas, biblioteca, centros comunitários). |
+| Público | Qualquer mulher que precise de apoio menstrual, sem recorte por idade ou ocupação. Os pontos de apoio são os das cidades fictícias do catálogo (UBS, farmácias, escolas, biblioteca, centros comunitários). |
 | Objetivo central | Ligar uma necessidade imediata a uma ação concreta e mostrar as barreiras coletivas de acesso. |
 | Premissas | Sem cadastro da usuária, sem dados clínicos, **sem GPS** (busca manual por cidade ou bairro), dados fictícios, IA opcional e fora do núcleo. |
 | Mensagem | Menstruar não deveria interromper a saúde, a educação ou a liberdade de ninguém. |
@@ -114,11 +114,12 @@ Os conteúdos de cuidados e sintomas podem continuar como **JSON estático** no 
 
 | Método | Rota | Acesso |
 | --- | --- | --- |
-| GET | `/api/pontos?bairro=&necessidade=&recursos=` | público |
+| GET | `/api/pontos` (lista completa, sem parâmetros de busca; o front filtra localmente, decisão nº 12) | público |
 | GET | `/api/pontos/{id}` | público |
 | POST | `/api/reservas` → `{codigo, expira_em}` | público, com rate limit |
-| DELETE | `/api/reservas/{codigo}` | público |
+| POST | `/api/reservas/cancelamento` (corpo JSON `{ "codigo": "482913" }`) | público, com rate limit |
 | POST | `/api/relatos` | público, com rate limit |
+| POST | `/api/tentativas-sem-opcao` (contagem D16: grava só o tipo do evento, sem texto nem bairro) | público, com rate limit (`acao = 'evento'`) |
 | POST | `/api/admin/login` | público |
 | POST | `/api/admin/retiradas` (valida o código e dá baixa) | admin |
 | POST | `/api/admin/reposicoes` | admin |
@@ -140,6 +141,7 @@ Os conteúdos de cuidados e sintomas podem continuar como **JSON estático** no 
 
 * Nunca pedir nome, CPF, telefone, e-mail, localização real, ciclo ou histórico de saúde.
 * Gerar códigos com `random_bytes`, guardar com hash, limitar tentativas e nunca registrar códigos em log.
+* Nenhum código de retirada, termo de busca ou dado da usuária vai em URL ou query string. Na hospedagem compartilhada, os logs do servidor (access log) não são configuráveis e gravariam esses valores. Use o corpo da requisição.
 * HTTPS, validação no servidor, CORS restrito, sessões seguras no painel, retenção limitada.
 * Mostrar avisos de limite: conteúdo educativo, não substitui profissional, SAMU 192, códigos válidos apenas na demonstração e sem vínculo com o Meu SUS Digital. Não prometer anonimato absoluto.
 
@@ -250,7 +252,7 @@ orquestrador-produto
 
 ## 8. Decisões sobre divergências entre os documentos
 
-Todas as divergências foram decididas em 17/12/2026.
+As divergências 1 a 11 foram decididas em 17/12/2026; a 12, em 18/12/2026.
 
 | # | Divergência | Decisão |
 | --- | --- | --- |
@@ -263,6 +265,9 @@ Todas as divergências foram decididas em 17/12/2026.
 | 7 | O cartão de cuidados 10, "Como monitorar seu ciclo menstrual", pode chocar com "sem acompanhar o ciclo" | Manter como conteúdo educativo, **sem** nenhuma função de registro de ciclo no app |
 | 8 | O catálogo tem só `kits_absorventes`; o PDF exige saldo físico, reservado e disponível | Seed define `saldo_fisico = kits_absorventes`; reservas começam vazias |
 | 9 | Índice de adequação usa "limpeza informada" e "cabine", que não estão entre os 7 recursos do catálogo | No P1, calcular só com os recursos existentes e marcar a avaliação como incompleta |
+| 10 | O catálogo não dava nome à cidade dos pontos de apoio, e o ponto 06 usava o nome de uma instituição real ("IFSP") | Catálogo v1.3 com **3 cidades fictícias**: Porto Lilás (pontos 01, 03 e 10 no Centro; 04 em Vila Nova), Serra Violeta (02 Jardim América, 05 Tinga, 06 Indaiá, 09 Aruan) e Lagoa Magenta (07 Poiares, 08 Martim). A cidade fica só nos dados e na busca; o cartão de "Encontrar kit" mostra só o bairro. `resumo.bairros` conta pares (cidade, bairro) e continua 8; novo `resumo.cidades = 3`. O ponto 06 passa a se chamar "Instituto Federal". Os bairros são mantidos, mesmo coincidindo com bairros reais, porque as cidades são inventadas |
+| 11 | O endpoint `DELETE /api/reservas/{codigo}` punha o código de retirada na URL, que fica no access log da HostGator (não configurável) | Decidido em 17/12 (revisão de segurança, achado A1): cancelamento por `POST /api/reservas/cancelamento` com o código no corpo JSON (`{ "codigo": "482913" }`), por causa do access log |
+| 12 | O endpoint `GET /api/pontos?bairro=&necessidade=&recursos=` punha o bairro e os filtros da busca na query string, o que a §3.4 proíbe (o access log da HostGator grava a URL inteira, com IP e horário, e não é configurável) | Decidido em 18/12 (revisão de segurança): `GET /api/pontos` não recebe termo de busca nem bairro. A API devolve a lista completa dos pontos (são 10) e o front filtra localmente por cidade, bairro, necessidade e recursos, como já faz |
 
 ---
 

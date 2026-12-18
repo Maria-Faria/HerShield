@@ -1,0 +1,82 @@
+{
+  "$descricao": "Tokens do HerShield extraídos de Screens/Home.png e Screens/Find absorbent.png (402x874, 1x). Cores medidas por pixel; tamanhos marcados com 'estimado' vieram da imagem e devem ser conferidos se houver arquivo-fonte do layout. Espelha o theme.extend de docs/design-system.md.",
+  "cor": {
+    "marca": {
+      "berinjela": { "valor": "#411942", "uso": "Logo ('Shield'), anel de foco, texto forte opcional" },
+      "ameixa":    { "valor": "#57134F", "uso": "Hover e ativo do botão primário (Ver detalhes)" },
+      "framboesa": { "valor": "#B92C59", "uso": "Logo ('Her'); pino de localização (D8, decidido em 17/12/2026)" },
+      "rosa":      { "valor": "#CA3C6D", "uso": "Logo (escudo). Não usar como texto normal sobre o fundo #F2E2E0 (3.82:1)" }
+    },
+    "fundo":        { "valor": "#F2E2E0", "uso": "Fundo da página" },
+    "superficie":   { "valor": "#F9F2F9", "uso": "Cartões do menu (padrão)" },
+    "branco":       { "valor": "#FFFFFF", "uso": "Botão secundário (Escolher ponto de apoio)" },
+    "lilas": {
+      "100": { "valor": "#EEDBFB", "uso": "Bloco do título; hover do botão do cabeçalho" },
+      "200": { "valor": "#EED7FA", "uso": "Quadro do ícone dos itens do menu em repouso" }
+    },
+    "roxo": {
+      "300": { "valor": "#C58AD9", "uso": "Borda do botão secundário (D7, decidido em 17/12/2026: mantida como no layout; 2.09:1 contra o fundo, escolha consciente da usuária; não usar em borda de campo nem de controle sem texto)" },
+      "400": { "valor": "#A65BC0", "uso": "Quadro do ícone no estado interativo do item do menu (D6); borda do campo de busca" },
+      "700": { "valor": "#7B209C", "uso": "Destaque: fundo do item do menu em hover, toque e foco (D1 e D6, decididos em 17/12/2026); botão primário" }
+    },
+    "tinta":        { "valor": "#21021E", "uso": "Texto principal (títulos, rótulos, botão do cabeçalho)" },
+    "icone":        { "valor": "#35092F", "uso": "Traço dos ícones escuros e das setas (cor dos SVGs de Icons/)" },
+    "icone-suave":  { "valor": "#3D3145", "uso": "Ícones de olho do cabeçalho (cor dos SVGs olho-*.svg)" },
+    "divisor":      { "valor": "#D3C2D4", "uso": "Divisor vertical do cabeçalho (decorativo)" },
+    "pino":         { "valor": "#B92C59", "uso": "Pino de localização (D8, decidido em 17/12/2026; = marca.framboesa; 5.89:1 sobre branco, 4.69:1 sobre o fundo)" },
+    "lilas-50":     { "valor": "#F4E8F8", "uso": "Fundo da linha do filtro (Encontrar kit)" },
+    "borda-campo":  { "valor": "#A65BC0", "uso": "Borda do campo de busca; corrige #C6A3DF do layout (2.16:1, falha 1.4.11)" },
+    "borda-cartao": { "valor": "#D4B3E5", "uso": "Borda decorativa dos cartões de ponto" },
+    "tinta-suave":  { "valor": "#5C4A60", "uso": "Texto secundário (motivo do ponto), 8.07:1 sobre branco" },
+    "placeholder":  { "valor": "#786A7D", "uso": "Placeholder do campo de busca, 5.05:1 sobre branco" },
+    "perigo":       { "valor": "#B3261E", "uso": "\"0 kits disponíveis\" no cartão de kits do detalhe (pedido da usuária em 17/12); 5.94:1 sobre superficie #F9F2F9, 6.54:1 sobre branco" },
+    "status": {
+      "disponivel":    { "fundo": "#CDF9DA", "texto": "#004300", "razao": 10.07, "icone": "Icons/status-disponivel-36x36.svg" },
+      "indisponivel":  { "fundo": "#FDE4E4", "texto": "#8A1C1C", "razao": 7.68,  "icone": "Icons/status-indisponivel-36x36.svg" },
+      "nao-informado": { "fundo": "#EDE6EE", "texto": "#4A3F4D", "razao": 8.13,  "icone": "Icons/status-nao-informado-36x36.svg" }
+    }
+  },
+  "fonte": {
+    "familia": { "valor": "Nunito, ui-sans-serif, system-ui, sans-serif", "obs": "D2, confirmada pela usuária em 17/12/2026" },
+    "tamanho": {
+      "titulo-tela": { "valor": "2.25rem", "px": 36, "altura-linha": "2.625rem", "peso": 800, "obs": "estimado" },
+      "rotulo-menu": { "valor": "1.25rem", "px": 20, "altura-linha": "1.5rem",   "peso": 700, "obs": "estimado" },
+      "botao":       { "valor": "1.125rem", "px": 18, "altura-linha": "1.5rem",  "peso": 700, "obs": "estimado" },
+      "cabecalho":   { "valor": "0.875rem", "px": 14, "altura-linha": "1.25rem", "peso": 500, "obs": "estimado" },
+      "corpo":       { "valor": "1rem",     "px": 16, "altura-linha": "1.5rem",  "peso": 400, "obs": "não aparece na Home; padrão para as demais telas" },
+      "titulo-secao": { "valor": "1.375rem", "px": 22, "altura-linha": "1.75rem", "peso": 700, "obs": "v0.4: h2 do detalhe do ponto; estimado" }
+    }
+  },
+  "espaco": {
+    "margem-pagina": { "valor": "1rem", "px": 16, "obs": "D3, decidido em 17/12/2026: 16 px em tudo (o layout usava 6 px nos cartões e 19 px no botão)" },
+    "entre-itens":   { "valor": "1rem", "px": 16, "obs": "medido" },
+    "cabecalho-ao-titulo": { "valor": "1.5rem", "px": 24, "obs": "medido" },
+    "titulo-ao-menu": { "valor": "1.5rem", "px": 24, "obs": "medido (25 px)" },
+    "menu-ao-botao": { "valor": "3.75rem", "px": 60, "obs": "medido" },
+    "padding-cartao": { "valor": "0.75rem", "px": 12, "obs": "medido" }
+  },
+  "tamanho": {
+    "item-menu-altura-min": { "px": 68, "obs": "medido" },
+    "quadro-icone": { "px": 56, "obs": "medido" },
+    "icone-menu": { "px": 32, "obs": "estimado" },
+    "botao-altura": { "px": 56, "obs": "medido" },
+    "alvo-toque-min": { "px": 44 }
+  },
+  "raio": {
+    "cartao": { "valor": "1rem", "px": 16, "obs": "estimado pela curva do canto" },
+    "bloco-titulo": { "valor": "1.25rem", "px": 20, "obs": "estimado" },
+    "quadro-icone": { "valor": "0.875rem", "px": 14, "obs": "estimado" },
+    "botao": { "valor": "1rem", "px": 16, "obs": "estimado" },
+    "pilula": { "valor": "9999px", "uso": "hover do botão do cabeçalho" }
+  },
+  "borda": {
+    "botao-secundario": { "px": 2, "cor": "#C58AD9", "obs": "D7" }
+  },
+  "sombra": { "valor": "none", "obs": "a Home não usa sombra; a separação vem da cor de fundo" },
+  "foco": {
+    "cor": "#411942",
+    "largura": "3px",
+    "afastamento": "2px",
+    "obs": "11.60:1 sobre #F2E2E0; 14.56:1 sobre branco"
+  }
+}
