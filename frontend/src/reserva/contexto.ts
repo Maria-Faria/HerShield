@@ -5,7 +5,8 @@ import type { MotivoRecusa, Reserva } from './servicoReserva';
 
 /* Fora de ReservaProvider.tsx para o Fast Refresh do Vite (ver src/discreto/contexto.ts). */
 
-export type SituacaoReserva = 'ativa' | 'expirada' | 'cancelada';
+/** 'retirada' e 'invalida' vêm da consulta ao servidor (POST /api/reservas/status). */
+export type SituacaoReserva = 'ativa' | 'expirada' | 'cancelada' | 'retirada' | 'invalida';
 
 /** A última reserva deste aparelho, só em memória. `null` = nenhuma (ou a página foi recarregada). */
 export type EstadoReserva = { reserva: Reserva; situacao: SituacaoReserva } | null;
@@ -30,6 +31,12 @@ export type ReservaValor = {
    */
   codigoVisivel: boolean;
   definirCodigoVisivel: (visivel: boolean) => void;
+  /**
+   * Consulta o servidor e atualiza a situação (retirada no balcão, cancelada,
+   * expirada ou código inválido). Com 429 ou rede, não muda nada e espera o
+   * Retry-After antes de tentar de novo. Sem reserva ativa, não faz nada.
+   */
+  verificar: () => Promise<void>;
 };
 
 export const ReservaContexto = createContext<ReservaValor | null>(null);

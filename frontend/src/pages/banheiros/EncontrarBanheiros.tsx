@@ -6,6 +6,7 @@ import { CartaoPonto } from '../../components/CartaoPonto';
 import { LinkVoltar } from '../../components/LinkVoltar';
 import { comBanheiro } from '../../dados/pontos';
 import { usePontos } from '../../dados/usePontos';
+import { useAtualizarPontos } from '../../dados/useAtualizarPontos';
 import { ROTAS, rotaBanheiro } from '../../rotas';
 import { buscarPontos } from '../kits/busca';
 import { D11_LINHA_ENDERECO, ROTULO_BUSCA } from '../kits/decisoes';
@@ -15,6 +16,7 @@ const ESPERA_BUSCA_MS = 300;
 
 export function EncontrarBanheiros() {
   const pontos = usePontos();
+  useAtualizarPontos();
   const agora = useAgora();
 
   const [texto, setTexto] = useState('');

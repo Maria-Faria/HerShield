@@ -9,6 +9,7 @@ import { LinkVoltar } from '../../components/LinkVoltar';
 import { RegiaoAnuncio, useAnuncio } from '../../components/RegiaoAnuncio';
 import { bairrosDe, registrarTentativaSemOpcao } from '../../dados/pontos';
 import { usePontos } from '../../dados/usePontos';
+import { useAtualizarPontos } from '../../dados/useAtualizarPontos';
 import { useModoDiscreto } from '../../discreto/useModoDiscreto';
 import { ROTAS, rotaPonto } from '../../rotas';
 import { anuncioDoResultado, buscarPontos, contagemPontos, rotuloKits, type ItemResultado } from './busca';
@@ -36,6 +37,7 @@ const ID_RESULTADOS = 'titulo-resultados';
 export function EncontrarKit() {
   const { t } = useModoDiscreto();
   const pontos = usePontos();
+  useAtualizarPontos();
   const agora = useAgora();
 
   const { texto, setTexto, termo, setTermo, apenasComEstoque, setApenasComEstoque } = useBuscaKits();

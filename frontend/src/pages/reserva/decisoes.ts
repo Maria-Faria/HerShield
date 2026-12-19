@@ -33,6 +33,9 @@ export const TEXTOS_RESERVA = {
   expiradaTexto: 'O código não vale mais. O kit voltou para o ponto.',
   canceladaTitulo: 'Reserva cancelada',
   canceladaTexto: 'O kit voltou para o ponto.',
+  // 404 codigo_invalido na consulta de status (19/12).
+  invalidaTitulo: 'Código não vale mais',
+  invalidaTexto: 'Este código não é mais válido. Se precisar, faça uma nova reserva.',
   vazioTitulo: 'Nenhuma reserva aberta',
   vazioTexto: 'Não há reserva aberta nesta página. Ao recarregar, a reserva some deste aparelho.',
   reservarDeNovo: 'Reservar de novo',
@@ -44,6 +47,7 @@ export const TEXTOS_RESERVA = {
   anuncioFaltam: 'Faltam 5 minutos para a reserva expirar.',
   anuncioExpirou: 'A reserva expirou. O kit voltou para o ponto.',
   anuncioCancelada: 'Reserva cancelada. O kit voltou para o ponto.',
+  anuncioInvalida: 'O código não é mais válido.',
   anuncioVisivel: 'Código visível.',
   anuncioOculto: 'Código oculto.',
 } as const;

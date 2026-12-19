@@ -40,7 +40,7 @@ export function CartaoPonto({ ponto, linhaEndereco, horario, rotuloKits, hrefDet
           <p className="flex items-start gap-1.5">
             <IconeRelogio tamanho={20} className="mt-0.5 shrink-0 text-icone" />
             <span>
-              <strong className="font-bold">{horario.destaque}</strong>{' '}
+              <strong className={`font-bold ${horario.destaque === 'Fechado agora' ? 'text-perigo' : ''}`}>{horario.destaque}</strong>{' '}
               <span className="whitespace-nowrap">· {horario.detalhe}</span>
             </span>
           </p>

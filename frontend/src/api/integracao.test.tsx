@@ -75,6 +75,7 @@ beforeEach(() => {
     'GET /api/pontos': () => json(200, corpoPontos()),
     'POST /api/reservas': () => json(201, respostaReserva()),
     'POST /api/reservas/cancelamento': () => json(200, { status: 'cancelada' }),
+    'POST /api/reservas/status': () => json(200, { status: 'ativa' }),
     'POST /api/tentativas-sem-opcao': () => json(201, { status: 'registrado' }),
   };
   fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
@@ -384,9 +385,185 @@ describe('saldo na tela com a API: sem desconto duplo', () => {
     expect(await screen.findByText('14 kits disponíveis')).toBeInTheDocument();
 
     // Busca de novo (como no "Tentar de novo"): o servidor já manda 14; a tela continua em 14, não 13.
+    // (Desde 19/12 a lista também é buscada ao abrir a tela e depois de reservar.)
+    const gets = () => chamadas().filter((c) => c.url === '/api/pontos').length;
+    const antes = gets();
     act(() => invalidarPontos());
-    await waitFor(() => expect(chamadas().filter((c) => c.url === '/api/pontos')).toHaveLength(2));
+    await waitFor(() => expect(gets()).toBeGreaterThan(antes));
     expect(await screen.findByText('14 kits disponíveis')).toBeInTheDocument();
     expect(screen.queryByText('13 kits disponíveis')).toBeNull();
+  });
+});
+
+describe('POST /api/reservas/status: retirada no balcão (19/12)', () => {
+  async function reservar(opcoes: { discreto?: boolean } = {}) {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
+    usarApiPontos();
+    usarServicoApi();
+    const r = renderApp('/pontos/01', { discreto: opcoes.discreto });
+    await r.user.click(await screen.findByRole('button', { name: 'Reservar 1 kit' }));
+    await screen.findByText(/Mostre o código na recepção/);
+    return r;
+  }
+  const statusChamadas = () => chamadas().filter((c) => c.url === '/api/reservas/status');
+  const passar = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
+
+  afterEach(() => vi.useRealTimers());
+
+  it('consulta a cada 30 s em /reserva; ao ver a retirada, mostra a mensagem, some o código e o atalho do Início', async () => {
+    const { user } = await reservar();
+    await waitFor(() => expect(statusChamadas().length).toBeGreaterThanOrEqual(1));
+    const antes = statusChamadas().length;
+    await passar(30_000);
+    await waitFor(() => expect(statusChamadas().length).toBe(antes + 1));
+    rotas['POST /api/reservas/status'] = () => json(200, { status: 'retirada' });
+    await passar(30_000);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kit retirado!' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.querySelector('[data-regiao="anuncio-tela"]')).toHaveTextContent('Kit retirado! Obrigada por usar o HerShield.'),
+    );
+    expect(document.body.textContent).not.toContain('482');
+    for (const c of statusChamadas()) {
+      expect(c.url).toBe('/api/reservas/status');
+      expect(corpoDe(c.init)).toEqual({ codigo: CODIGO });
+    }
+    // Reserva encerrada: o polling para.
+    const total = statusChamadas().length;
+    await passar(90_000);
+    expect(statusChamadas()).toHaveLength(total);
+    await user.click(screen.getByRole('link', { name: 'Ir para o início' }));
+    await screen.findByRole('heading', { level: 1, name: 'Como podemos ajudar?' });
+    expect(screen.queryByRole('link', { name: 'Ver minha reserva' })).toBeNull();
+  });
+
+  it('modo discreto: "Retirada concluída"', async () => {
+    rotas['POST /api/reservas/status'] = () => json(200, { status: 'ativa' });
+    await reservar({ discreto: true });
+    rotas['POST /api/reservas/status'] = () => json(200, { status: 'retirada' });
+    await passar(30_000);
+    expect(await screen.findByRole('heading', { level: 1, name: termos['reserva.retirada'].discreto })).toBeInTheDocument();
+    expect(screen.queryByText('Kit retirado!')).toBeNull();
+  });
+
+  it('no Início: a volta para a aba consulta e mostra o aviso curto; o atalho some', async () => {
+    const { user, container } = await reservar();
+    await user.click(container.querySelector('header a[href="/"]')!);
+    expect(await screen.findByRole('link', { name: 'Ver minha reserva' })).toBeInTheDocument();
+    const antes = statusChamadas().length;
+    await passar(60_000); // no Início não há consulta periódica
+    expect(statusChamadas()).toHaveLength(antes);
+    rotas['POST /api/reservas/status'] = () => json(200, { status: 'retirada' });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(await screen.findByText('Kit retirado! Obrigada por usar o HerShield.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver minha reserva' })).toBeNull();
+  });
+
+  it('429 com Retry-After e erro de rede não mudam nada e respeitam a espera; 404 encerra como inválida', async () => {
+    await reservar();
+    rotas['POST /api/reservas/status'] = () =>
+      new Response(JSON.stringify({ erro: 'limite' }), { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '120' } });
+    await passar(30_000);
+    await waitFor(() => expect(statusChamadas().at(-1)).toBeDefined());
+    const depois429 = statusChamadas().length;
+    await passar(60_000); // dentro dos 120 s: não consulta
+    expect(statusChamadas()).toHaveLength(depois429);
+    expect(screen.getByRole('heading', { level: 1, name: termos['reserva.confirmada'].normal })).toBeInTheDocument();
+    rotas['POST /api/reservas/status'] = () => {
+      throw new TypeError('Failed to fetch');
+    };
+    await passar(90_000);
+    expect(screen.getByRole('heading', { level: 1, name: termos['reserva.confirmada'].normal })).toBeInTheDocument();
+    rotas['POST /api/reservas/status'] = () => json(404, { erro: 'codigo_invalido' });
+    await passar(60_000);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Código não vale mais' })).toBeInTheDocument();
+  });
+});
+
+describe('lista de pontos atualizada em segundo plano (19/12)', () => {
+  let kits: number;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
+    kits = 15;
+    rotas['GET /api/pontos'] = () => json(200, corpoPontos((p) => (p.id === '01' ? { ...p, kits_disponiveis: kits } : p)));
+    usarApiPontos();
+    usarServicoApi();
+  });
+  afterEach(() => vi.useRealTimers());
+  const gets = () => chamadas().filter((c) => c.url === '/api/pontos').length;
+  const passar = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
+  const visibilidade = (v: 'visible' | 'hidden') => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
+    return act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+  };
+
+  it('detalhe: a cada 60 s busca de novo e troca o número sem voltar a "carregando"', async () => {
+    renderApp('/pontos/01');
+    expect(await screen.findByText('15 kits disponíveis')).toBeInTheDocument();
+    const h1 = screen.getByRole('heading', { level: 1 });
+    kits = 9;
+    await passar(60_000);
+    expect(await screen.findByText('9 kits disponíveis')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toBe(h1); // mesma tela, sem desmontar
+    for (const c of chamadas()) expect(c.url).toBe(c.url.split('?')[0]);
+  });
+
+  it('/kits: a busca e o foco ficam; a volta para a aba busca de novo; aba oculta não busca', async () => {
+    const { user } = renderApp('/kits');
+    const campo = await screen.findByRole('searchbox');
+    await user.type(campo, 'Centro');
+    expect(campo).toHaveFocus();
+    await visibilidade('hidden');
+    const antes = gets();
+    await passar(60_000);
+    expect(gets()).toBe(antes);
+    await visibilidade('visible');
+    await waitFor(() => expect(gets()).toBe(antes + 1));
+    expect(screen.getByRole('searchbox')).toBe(campo);
+    expect(campo).toHaveValue('Centro');
+    expect(campo).toHaveFocus();
+  });
+
+  it('erro de rede em segundo plano: fica com os dados atuais e não mostra erro', async () => {
+    renderApp('/pontos/01');
+    expect(await screen.findByText('15 kits disponíveis')).toBeInTheDocument();
+    rotas['GET /api/pontos'] = () => {
+      throw new TypeError('Failed to fetch');
+    };
+    await passar(60_000);
+    await waitFor(() => expect(gets()).toBeGreaterThanOrEqual(2));
+    expect(screen.getByText('15 kits disponíveis')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull();
+  });
+
+  it('depois de reservar e de cancelar, busca a lista de novo (sem desconto duplo)', async () => {
+    let ativa = false;
+    rotas['GET /api/pontos'] = () => json(200, corpoPontos((p) => (p.id === '01' ? { ...p, kits_disponiveis: ativa ? 14 : 15 } : p)));
+    rotas['POST /api/reservas'] = () => {
+      ativa = true;
+      return json(201, respostaReserva());
+    };
+    rotas['POST /api/reservas/cancelamento'] = () => {
+      ativa = false;
+      return json(200, { status: 'cancelada' });
+    };
+    const { user } = renderApp('/pontos/01');
+    expect(await screen.findByText('15 kits disponíveis')).toBeInTheDocument();
+    const antes = gets();
+    await user.click(screen.getByRole('button', { name: 'Reservar 1 kit' }));
+    await waitFor(() => expect(gets()).toBeGreaterThan(antes));
+    await user.click(await screen.findByRole('link', { name: 'Voltar' }));
+    expect(await screen.findByText('14 kits disponíveis')).toBeInTheDocument();
+    expect(screen.queryByText('13 kits disponíveis')).toBeNull();
+    await user.click(document.querySelector('header a[href="/"]')!);
+    await user.click(await screen.findByRole('link', { name: 'Ver minha reserva' }));
+    await user.click(await screen.findByRole('button', { name: 'Cancelar reserva' }));
+    const antesCancelar = gets();
+    await user.click(screen.getByRole('button', { name: 'Sim, cancelar' }));
+    await screen.findByRole('heading', { level: 1, name: 'Reserva cancelada' });
+    await waitFor(() => expect(gets()).toBeGreaterThan(antesCancelar));
   });
 });

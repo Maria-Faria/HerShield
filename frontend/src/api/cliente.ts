@@ -12,6 +12,8 @@ export class ErroApi extends Error {
     readonly status: number,
     /** Campo `erro` do corpo; `null` se a resposta não for JSON (ex.: proxy fora do ar). */
     readonly erro: string | null,
+    /** Segundos do cabeçalho Retry-After (429), quando houver. */
+    readonly esperaSeg: number | null = null,
   ) {
     super(`HTTP ${status}`);
   }
@@ -22,6 +24,7 @@ type Caminho =
   | '/api/pontos'
   | '/api/reservas'
   | '/api/reservas/cancelamento'
+  | '/api/reservas/status'
   | '/api/tentativas-sem-opcao'
   | '/api/relatos';
 
@@ -37,7 +40,8 @@ async function ler<T>(resposta: Response): Promise<T> {
       corpo && typeof corpo === 'object' && typeof (corpo as { erro?: unknown }).erro === 'string'
         ? (corpo as { erro: string }).erro
         : null;
-    throw new ErroApi(resposta.status, erro);
+    const seg = Number(resposta.headers?.get?.('Retry-After'));
+    throw new ErroApi(resposta.status, erro, Number.isFinite(seg) && seg > 0 ? seg : null);
   }
   return corpo as T;
 }

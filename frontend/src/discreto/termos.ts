@@ -31,6 +31,10 @@ export const termos = {
   // D24 (decidida pela usuária em 17/12): "Kit reservado!", como no mock.
   // O README ainda cita "Kit menstrual reservado" na tabela do modo discreto.
   'reserva.confirmada': { normal: 'Kit reservado!', discreto: 'Reserva confirmada' },
+  // Retirada no balcão detectada pela consulta POST /api/reservas/status (pedido da usuária, 19/12).
+  'reserva.retirada': { normal: 'Kit retirado!', discreto: 'Retirada concluída' },
+  'reserva.retirada-texto': { normal: 'Obrigada por usar o HerShield.', discreto: 'O código não vale mais.' },
+  'inicio.retirada-aviso': { normal: 'Kit retirado! Obrigada por usar o HerShield.', discreto: 'Retirada concluída.' },
 
   // Títulos dos artigos de /cuidados (src/dados/artigos.ts, página nova da usuária, 18/12).
   // O título é como um item de menu: segue o dicionário. Versões revisadas pelo curador (aprovadas em 18/12).

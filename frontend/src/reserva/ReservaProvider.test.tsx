@@ -75,6 +75,7 @@ function servicoLento() {
       });
     },
     cancelar: local.cancelar,
+    consultar: local.consultar,
   };
   return { s, chamadas, liberar: () => pendentes.splice(0).forEach((f) => f()) };
 }
@@ -196,7 +197,7 @@ describe('Reserva simulada: cancelar e expirar devolvem o kit', () => {
   it.fails('Q1: cancelar duas vezes no mesmo tique chama o serviço só uma vez', async () => {
     const ctx = montar();
     const cancelar = vi.fn(async () => {});
-    usarServicoReserva({ criar: servicoReserva().criar, cancelar });
+    usarServicoReserva({ criar: servicoReserva().criar, cancelar, consultar: async () => 'ativa' });
     await act(async () => {
       await ctx().reservar(ponto('01', 1), AGORA);
     });
@@ -256,6 +257,7 @@ describe('Reserva simulada: erro do serviço', () => {
         throw new Error('rede');
       },
       cancelar: async () => {},
+      consultar: async () => 'ativa',
     });
     let r: Awaited<ReturnType<ReservaValor['reservar']>> | undefined;
     await act(async () => {

@@ -205,6 +205,30 @@ export function invalidarPontos() {
   ouvintes.forEach((f) => f());
 }
 
+/** Telas abertas que trocam a lista em segundo plano, sem voltar a "carregando". */
+const atualizados = new Set<(lista: readonly PontoApoio[]) => void>();
+export function aoAtualizarPontos(f: (lista: readonly PontoApoio[]) => void): () => void {
+  atualizados.add(f);
+  return () => atualizados.delete(f);
+}
+
+/**
+ * Busca a lista de novo em segundo plano (pedido da usuária, 19/12: o número de
+ * kits só mudava ao recarregar). Sucesso: as telas trocam os dados sem piscar.
+ * Erro de rede: ficam com os dados atuais, sem mensagem. Catálogo local: nada.
+ */
+export function atualizarPontos(): Promise<void> {
+  if (fonte === fonteLocal) return Promise.resolve();
+  // Pedido NOVO (não reaproveita um em andamento, que pode ter saído antes da
+  // reserva). Só avisa as telas se for a lista mais nova que chegou.
+  return buscar().then(
+    (lista) => {
+      if (cache === lista) atualizados.forEach((f) => f(lista));
+    },
+    () => {},
+  );
+}
+
 export function aoInvalidarPontos(f: () => void): () => void {
   ouvintes.add(f);
   return () => ouvintes.delete(f);
@@ -222,17 +246,31 @@ let emAndamento: Promise<readonly PontoApoio[]> | null = null;
  * ao mesmo tempo dividem o mesmo pedido (um só GET quando houver API).
  */
 export function carregarPontos(): Promise<readonly PontoApoio[]> {
-  const daApi = fonte === fonteApi;
-  emAndamento ??= fonte()
-    .then((pontos) => {
-      cache = pontos;
-      if (daApi) geracoes.set(pontos, ++geracaoAtual);
-      return pontos;
-    })
-    .finally(() => {
-      emAndamento = null;
-    });
+  emAndamento ??= buscar().finally(() => {
+    emAndamento = null;
+  });
   return emAndamento;
+}
+
+/** Geração da lista mais nova já guardada no cache (respostas fora de ordem não a substituem). */
+let geracaoNoCache = 0;
+
+/**
+ * Um GET. A geração é marcada na SAÍDA do pedido: uma lista pedida antes da
+ * reserva (mesmo que chegue depois) tem geração menor ou igual à da reserva e
+ * continua recebendo o desconto deste aparelho (sem desconto duplo nem faltando).
+ */
+function buscar(): Promise<readonly PontoApoio[]> {
+  const daApi = fonte === fonteApi;
+  const g = daApi ? ++geracaoAtual : 0;
+  return fonte().then((pontos) => {
+    if (daApi) geracoes.set(pontos, g);
+    if (!daApi || g >= geracaoNoCache) {
+      cache = pontos;
+      geracaoNoCache = g;
+    }
+    return daApi && g < geracaoNoCache && cache ? cache : pontos;
+  });
 }
 
 /**

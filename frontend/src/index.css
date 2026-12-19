@@ -40,6 +40,8 @@
   --color-nao-informado-fundo: #EDE6EE;
   --color-nao-informado-texto: #4A3F4D;
   --color-perigo: #B3261E; /* "0 kits disponíveis": 5.94:1 sobre a superfície #F9F2F9 */
+  --color-aviso-fundo: #FFF4D6; /* selo "Dados simulados" do painel (4.29) */
+  --color-aviso-texto: #6B4E00; /* 7.06:1 sobre o aviso-fundo */
 
   /* Papéis semânticos (decisões D1, D7 e D8 em src/design/tokens.ts).
      destaque e destaque-quadro: estado interativo do ItemMenu (D6). */

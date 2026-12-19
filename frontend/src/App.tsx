@@ -18,6 +18,7 @@ import { Relatar } from './pages/relato/Relatar';
 // Página do artigo em chunk à parte: o corpo dos cartões (com termos explícitos) só baixa ao abrir um artigo.
 const Sintoma = lazy(() => import('./pages/saude/Sintoma').then((m) => ({ default: m.Sintoma })));
 const Artigo = lazy(() => import('./pages/cuidados/Artigo').then((m) => ({ default: m.Artigo })));
+const Painel = lazy(() => import('./painel/Painel').then((m) => ({ default: m.Painel })));
 
 /**
  * Rotas públicas. Recebe o roteador de fora (BrowserRouter no app, MemoryRouter nos testes).
@@ -85,6 +86,8 @@ export function App() {
               }
             />
           </Route>
+          {/* Painel da equipe: fora do Layout público, sem link no menu (docs/telas/painel.md). */}
+          <Route path="/equipe/*" element={<Suspense fallback={null}><Painel /></Suspense>} />
         </Routes>
       </ReservaProvider>
     </BuscaKitsProvider>

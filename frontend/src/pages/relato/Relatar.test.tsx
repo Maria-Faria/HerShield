@@ -50,6 +50,8 @@ describe('/relatar: lista de pontos no próprio campo', () => {
     await user.keyboard('{ArrowDown}');
     const lista = screen.getByRole('listbox');
     expect(lista).toHaveFocus();
+    // Região que rola precisa ser focável pelo teclado (axe scrollable-region-focusable).
+    expect(lista).toHaveAttribute('tabindex', '0');
     const opcoes = within(lista).getAllByRole('option');
     expect(lista).toHaveAttribute('aria-activedescendant', opcoes[0].id);
     await user.keyboard('{ArrowDown}');
@@ -129,6 +131,8 @@ describe('/relatar/:id: validação', () => {
     const campo = screen.getByLabelText('Quer contar mais? (opcional)');
     expect(campo).toHaveAttribute('maxLength', '300');
     expect(campo).toHaveAttribute('spellcheck', 'false');
+    expect(campo).toHaveAttribute('autocorrect', 'off');
+    expect(campo).toHaveAttribute('autocapitalize', 'off');
     expect(campo).toHaveAccessibleDescription(/Não inclua nome, CPF, telefone, e-mail/);
     await user.type(campo, 'Fila longa');
     expect(document.getElementById('contador-descricao')).toHaveTextContent('10/300');

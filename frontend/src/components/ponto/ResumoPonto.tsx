@@ -25,7 +25,7 @@ export function ResumoPonto({ id, nome, localizacao, horario }: Props) {
         <p>{localizacao}</p>
         {/* D12: o estado em negrito e o próximo horário em peso normal. */}
         <p>
-          <strong className="font-bold">{horario.destaque}</strong>{' '}
+          <strong className={`font-bold ${horario.destaque === 'Fechado agora' ? 'text-perigo' : ''}`}>{horario.destaque}</strong>{' '}
           <span className="whitespace-nowrap">· {horario.detalhe}</span>
         </p>
       </div>

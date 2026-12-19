@@ -63,6 +63,8 @@ export const cores = {
    * branco, 5.21:1 sobre o fundo. Sempre junto de texto + ícone, nunca só cor.
    */
   perigo: '#B3261E',
+  /** Selo "Dados simulados" do painel (design system 4.29): 7.06:1. */
+  aviso: { fundo: '#FFF4D6', texto: '#6B4E00' },
 
   // Papéis semânticos (apontam para as decisões acima)
   destaque: {

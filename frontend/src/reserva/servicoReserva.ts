@@ -48,9 +48,14 @@ export type PedidoReserva = {
   disponivel: number | null;
 };
 
+/** Situação da reserva no servidor (POST /api/reservas/status); 'invalida' = 404 codigo_invalido. */
+export type StatusServidor = 'ativa' | 'retirada' | 'cancelada' | 'expirada' | 'invalida';
+
 export type ServicoReserva = {
   criar: (pedido: PedidoReserva, agora: Date) => Promise<Reserva>;
   cancelar: (reserva: Reserva) => Promise<void>;
+  /** Consulta a situação no servidor. Rede ou 429: lança (a tela não muda nada). */
+  consultar: (reserva: Reserva) => Promise<StatusServidor>;
 };
 
 type FonteAleatoria = { getRandomValues: <T extends Uint32Array>(a: T) => T };
@@ -81,6 +86,10 @@ const servicoLocal: ServicoReserva = {
   },
   async cancelar() {
     // Local: liberar a reserva é só tirá-la do estado (ReservaProvider).
+  },
+  // Local: não há balcão; a retirada só é simulada nos testes (usarServicoReserva).
+  async consultar() {
+    return 'ativa';
   },
 };
 
@@ -127,6 +136,17 @@ const servicoApi: ServicoReserva = {
       // 404 codigo_invalido: a reserva já não está ativa (venceu, foi usada ou
       // cancelada). Para a tela, o resultado é o mesmo: o código não vale mais.
       if (e instanceof ErroApi && e.status === 404) return;
+      throw e;
+    }
+  },
+  async consultar(reserva) {
+    try {
+      const r = await postJson<{ status?: unknown }>('/api/reservas/status', { codigo: reserva.codigo });
+      const s = r?.status;
+      if (s === 'ativa' || s === 'retirada' || s === 'cancelada' || s === 'expirada') return s;
+      throw new Error('resposta_invalida');
+    } catch (e) {
+      if (e instanceof ErroApi && e.status === 404) return 'invalida';
       throw e;
     }
   },

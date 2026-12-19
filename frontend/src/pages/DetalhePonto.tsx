@@ -15,6 +15,7 @@ import { RegiaoAnuncio, useAnuncio } from '../components/RegiaoAnuncio';
 import { TTL_RESERVA_MIN } from '../config/reserva';
 import { enderecoCompleto, type PontoApoio } from '../dados/pontos';
 import { usePontos } from '../dados/usePontos';
+import { useAtualizarPontos } from '../dados/useAtualizarPontos';
 import { motivoNaoReserva, podeReservar } from '../reserva/podeReservar';
 import { ehMotivoRecusa, TEXTO_RECUSA } from '../reserva/textosRecusa';
 import { AVISO_NAO_RESERVOU, useIrParaReserva } from '../reserva/useIrParaReserva';
@@ -80,6 +81,7 @@ export function DetalhePonto() {
   const { id } = useParams();
   const { state } = useLocation();
   const pontos = usePontos();
+  useAtualizarPontos();
   const { anuncio, anunciar } = useAnuncio();
   const agora = useAgora();
   const irParaReserva = useIrParaReserva();
@@ -126,10 +128,14 @@ export function DetalhePonto() {
     if (pode) {
       anunciar('O ponto abriu. Já é possível reservar.');
     } else {
+      // Com a lista atualizada em segundo plano (19/12), os kits também podem acabar.
+      const motivo = ponto ? motivoNaoReserva(ponto, agora) : null;
       anunciar(
-        ponto && motivoNaoReserva(ponto, agora) === 'fecha-em-breve'
+        motivo === 'fecha-em-breve'
           ? 'O ponto fecha em breve. Não é possível reservar agora.'
-          : 'O ponto fechou. Não é possível reservar agora.',
+          : motivo === 'sem-kits'
+            ? 'Os kits deste ponto acabaram. Não é possível reservar agora.'
+            : 'O ponto fechou. Não é possível reservar agora.',
       );
       if (focoNoReservar.current) avisoRef.current?.focus();
     }

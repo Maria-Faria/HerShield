@@ -118,7 +118,7 @@ export function SeletorPonto({ pontos, valor, aoEscolher, idRotulo, invalido, id
           ref={listaRef}
           id={idLista}
           role="listbox"
-          tabIndex={-1}
+          tabIndex={0}
           aria-labelledby={idRotulo}
           aria-activedescendant={idOpcao(ativa)}
           onKeyDown={teclaLista}

@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ReservaContexto } from '../reserva/contexto';
 import { aplicarReservas } from '../reserva/estoque';
-import { aoInvalidarPontos, carregarPontos, geracaoDaLista, pontosEmCache, type PontoApoio } from './pontos';
+import { aoAtualizarPontos, aoInvalidarPontos, carregarPontos, geracaoDaLista, pontosEmCache, type PontoApoio } from './pontos';
 
 export type EstadoPontos =
   | { status: 'carregando'; pontos: null }
@@ -40,6 +40,13 @@ export function usePontos(): EstadoPontos & { recarregar: () => void } {
 
   // A lista ficou velha (ex.: a API recusou uma reserva por falta de kit): pede de novo.
   useEffect(() => aoInvalidarPontos(recarregar), [recarregar]);
+
+  // Atualização em segundo plano: troca os dados sem voltar a "carregando"
+  // (busca, foco e rolagem ficam como estão).
+  useEffect(
+    () => aoAtualizarPontos((pontos) => setEstado((e) => (e.status === 'carregando' ? e : { status: 'pronto', pontos }))),
+    [],
+  );
 
   const reserva = useContext(ReservaContexto);
   const ativas = reserva?.ativas;

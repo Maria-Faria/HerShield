@@ -16,6 +16,7 @@ import { formatarCodigo, type Reserva as DadosReserva } from '../reserva/servico
 import type { EstadoNavegacaoReserva } from '../reserva/useIrParaReserva';
 import { useIrParaReserva } from '../reserva/useIrParaReserva';
 import { useReserva } from '../reserva/useReserva';
+import { useVerificarReserva } from '../reserva/useVerificarReserva';
 import { ROTAS, rotaPonto } from '../rotas';
 import { AVISO_MINUTOS, TEXTOS_RESERVA as T } from './reserva/decisoes';
 import { formatarRestante, formatarValidade, proximaMudanca } from './reserva/validade';
@@ -45,6 +46,8 @@ export function Reserva() {
   const irParaReserva = useIrParaReserva();
   const { anuncio, anunciar } = useAnuncio();
   const nav = lerEstado(state);
+  // Retirada no balcão: consulta ao abrir, ao voltar para a aba e a cada 30 s.
+  useVerificarReserva(true);
 
   const reserva = estado?.reserva ?? null;
   const situacao = estado?.situacao ?? null;
@@ -69,7 +72,10 @@ export function Reserva() {
     if (antes !== 'ativa' || situacao === 'ativa') return;
     if (situacao === 'expirada') anunciar(T.anuncioExpirou);
     if (situacao === 'cancelada') anunciar(T.anuncioCancelada);
+    if (situacao === 'retirada') anunciar(`${t('reserva.retirada')} ${t('reserva.retirada-texto')}`);
+    if (situacao === 'invalida') anunciar(T.anuncioInvalida);
     document.getElementById(ID_TITULO)?.focus();
+    // t: só o texto do momento da mudança.
   }, [situacao, anunciar]);
 
   // Contagem regressiva sem anunciar a cada segundo: só aos 5 minutos (e ao expirar, acima).
@@ -108,6 +114,26 @@ export function Reserva() {
         aoCancelar={cancelar}
       />
     );
+  } else if (situacao === 'retirada') {
+    titulo = t('reserva.retirada');
+    corpo = (
+      <>
+        <p className="mt-4 text-center text-lg text-tinta">{t('reserva.retirada-texto')}</p>
+        <div className="mt-8 flex flex-col">
+          <LinkPrimario to={ROTAS.inicio}>{T.irInicio}</LinkPrimario>
+        </div>
+      </>
+    );
+  } else if (situacao === 'invalida') {
+    titulo = T.invalidaTitulo;
+    corpo = (
+      <>
+        <p className="mt-4 text-center text-lg text-tinta">{T.invalidaTexto}</p>
+        <div className="mt-8 flex flex-col">
+          <LinkPrimario to={ROTAS.inicio}>{T.irInicio}</LinkPrimario>
+        </div>
+      </>
+    );
   } else {
     const expirada = situacao === 'expirada';
     const podeDeNovo = expirada && ponto !== undefined && podeReservar(ponto, new Date());
@@ -135,7 +161,7 @@ export function Reserva() {
   }
 
   // Check ao lado do título só quando a reserva está ativa ("Kit reservado!").
-  const mostrarCheck = situacao === 'ativa' && reserva !== null;
+  const mostrarCheck = (situacao === 'ativa' || situacao === 'retirada') && reserva !== null;
 
   return (
     <div className="mt-2 flex flex-col">

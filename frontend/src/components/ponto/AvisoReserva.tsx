@@ -54,7 +54,7 @@ export function AvisoReserva({ motivo, ref }: { motivo: MotivoSemReserva; ref?: 
     >
       {icone}
       <p>
-        <strong className="font-bold">{destaque}</strong>
+        <strong className={`font-bold ${destaque === 'Fechado agora' ? 'text-perigo' : ''}`}>{destaque}</strong>
         {resto}
       </p>
     </div>

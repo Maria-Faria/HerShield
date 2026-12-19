@@ -208,6 +208,8 @@ export function Relatar() {
                 maxLength={MAX_TEXTO}
                 autoComplete="off"
                 spellCheck={false}
+                autoCorrect="off"
+                autoCapitalize="off"
                 onChange={(e) => setEspecificar(e.target.value)}
                 aria-invalid={erro === 'especificar' || (textoInvalido && !descricao.trim()) || undefined}
                 aria-describedby="aviso-especificar contador-especificar"
@@ -232,6 +234,8 @@ export function Relatar() {
               rows={3}
               autoComplete="off"
               spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
               onChange={(e) => setDescricao(e.target.value)}
               aria-invalid={(textoInvalido && !!descricao.trim()) || undefined}
               aria-describedby="aviso-descricao contador-descricao"
