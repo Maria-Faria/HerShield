@@ -2,7 +2,7 @@
 
 MySQL 8 (aprovado), compatível com **MySQL 5.7** e **MariaDB 10.2+**, porque a versão da HostGator ainda não foi confirmada.
 
-**Versão testada:** MySQL Community Server **8.4.13** (Windows, serviço local), em 18/12/2026: `schema.sql`, `seed.sql` e `scripts/validar-seed.sql` importados sem erro, com todas as linhas `OK`, e as checagens de invariantes (CHECK, `UNIQUE(reserva_id)`, `ON DELETE SET NULL`, saldo negativo, `relatos.criado_em`) conferidas numa transação com `ROLLBACK`.
+**Versão testada:** MySQL Community Server **8.4.13** (Windows, serviço local), em 18/12/2026: `schema.sql`, `seed.sql` e `scripts/validar-seed.sql` importados sem erro, com todas as linhas `OK`, e as checagens de invariantes (CHECK, `UNIQUE(reserva_id)`, `ON DELETE SET NULL`, saldo negativo, `relatos.criado_em`, `eventos.criado_em`) conferidas numa transação com `ROLLBACK`.
 
 | Arquivo | O que é |
 | --- | --- |
@@ -136,7 +136,8 @@ Política de retenção (M3), também comentada no `schema.sql`:
 | Reservas finalizadas (`retirada`, `cancelada`, `expirada`) | Apagadas depois de **7 dias** | `finalizada_em` |
 | Relatos rejeitados | Apagados depois de **30 dias** (as categorias saem junto, `ON DELETE CASCADE`) | `moderado_em` |
 | Relatos pendentes, nunca moderados | Apagados depois de **30 dias** (decisão de 18/12/2026) | `criado_em` |
-| Relatos moderados (aprovados) | `descricao` e `especificar_outros` viram `NULL` depois de **90 dias**; ponto, categorias e data ficam para os agregados | `moderado_em` |
+| Texto livre dos relatos (`descricao`, `especificar_outros`) | Zerado (`NULL`) **no momento da moderação**, na aprovação e na rejeição, pela API no mesmo `UPDATE` que grava `status_moderacao`, `moderado_em` e `moderado_por`; ponto, categorias e data ficam para os agregados | moderação |
+| Relatos moderados que ainda tenham texto (rede de segurança, se a API falhar) | `descricao` e `especificar_outros` viram `NULL` depois de **90 dias** | `moderado_em` |
 | Eventos | Apagados depois de **180 dias** | `criado_em` |
 | `tentativas_codigo` | Apagadas depois de **24 horas** | `janela` |
 
@@ -165,7 +166,8 @@ WHERE status_moderacao = 'rejeitado' AND moderado_em < NOW() - INTERVAL 30 DAY;
 DELETE FROM relatos
 WHERE status_moderacao = 'pendente' AND criado_em < NOW() - INTERVAL 30 DAY;
 
--- 3. Texto livre dos relatos moderados há mais de 90 dias.
+-- 3. Rede de segurança: texto livre que sobrou em relato moderado há mais de 90 dias.
+--    O normal é a API já ter zerado tudo na moderação, e este UPDATE afetar 0 linhas.
 UPDATE relatos SET descricao = NULL, especificar_outros = NULL
 WHERE status_moderacao <> 'pendente'
   AND moderado_em < NOW() - INTERVAL 90 DAY
@@ -182,20 +184,25 @@ DELETE FROM tentativas_codigo WHERE janela < NOW() - INTERVAL 24 HOUR;
 
 Os indicadores do painel que contam reservas (retiradas, canceladas, expiradas) só enxergam os últimos 7 dias de reservas finalizadas. Para períodos maiores, use `movimentacoes` (retiradas) e `eventos`.
 
-## Horário dos relatos
+## Horário dos relatos e dos eventos
 
-`relatos.criado_em` é gravado **arredondado para a hora** (minutos e segundos zerados), para que o horário exato não ajude a identificar quem relatou. A API arredonda e envia o valor:
+`relatos.criado_em` e `eventos.criado_em` são gravados **arredondados para a hora** (minutos e segundos zerados). O access log da HostGator guarda o IP e o horário exato de cada requisição; com o segundo exato no banco, daria para ligar um IP a um relato ou a "procurou kit no ponto Y" (`eventos`). A API arredonda e envia o valor:
 
 ```sql
 INSERT INTO relatos (ponto_id, criado_em, descricao, especificar_outros)
 VALUES (?, DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00'), ?, ?);   -- NOW() em UTC
+
+INSERT INTO eventos (tipo, ponto_id, criado_em)
+VALUES (?, ?, DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00'));
 ```
+
+`UTC_TIMESTAMP()` dá UTC mesmo se a conexão esquecer o `SET time_zone = '+00:00'`; com ele, `NOW()` dá o mesmo valor.
 
 O banco garante isso assim, sem trigger (na hospedagem compartilhada, `CREATE TRIGGER` pode exigir `SUPER` com o binlog ligado e quebrar o import):
 
-- A coluna **não tem `DEFAULT`**. Em modo estrito, um `INSERT` sem `criado_em` dá erro 1364 em todas as versões, então ninguém grava o horário exato por esquecimento. Um `DEFAULT CURRENT_TIMESTAMP` faria o contrário: gravaria minuto e segundo em silêncio.
-- `chk_relatos_criado_hora CHECK (MINUTE(criado_em) = 0 AND SECOND(criado_em) = 0)` recusa o valor não arredondado (erro 3819) no MySQL 8.0.16+ e no MariaDB. O MySQL 5.7 ignora o `CHECK`; lá a garantia é só a da API.
+- As duas colunas **não têm `DEFAULT`**. Em modo estrito, um `INSERT` sem `criado_em` dá erro 1364 em todas as versões, então ninguém grava o horário exato por esquecimento. Um `DEFAULT CURRENT_TIMESTAMP` faria o contrário: gravaria minuto e segundo em silêncio.
+- `chk_relatos_criado_hora` e `chk_eventos_criado_hora` (`CHECK (MINUTE(criado_em) = 0 AND SECOND(criado_em) = 0)`) recusam o valor não arredondado (erro 3819) no MySQL 8.0.16+ e no MariaDB. O MySQL 5.7 ignora o `CHECK`; lá a garantia é só a da API.
 
 ## Privacidade
 
-Nenhuma tabela guarda dado da usuária. Reservas guardam só `codigo_hash` (HMAC-SHA256 com `CODIGO_PEPPER`). O rate limit guarda só `ip_hash` (HMAC com `RATE_LIMIT_PEPPER`), por ação (`reserva`, `cancelamento`, `validacao`, `relato`, `login`, `evento`). Relatos não têm IP, aparelho nem contato, e o horário é arredondado para a hora. `eventos` guarda só tipo, ponto (quando faz sentido) e data, sem texto de busca e sem bairro (D16). O único cadastro é `administradores`.
+Nenhuma tabela guarda dado da usuária. Reservas guardam só `codigo_hash` (HMAC-SHA256 com `CODIGO_PEPPER`). O rate limit guarda só `ip_hash` (HMAC com `RATE_LIMIT_PEPPER`), por ação (`reserva`, `reserva_tentativa`, `cancelamento`, `validacao`, `relato`, `login`, `evento`). Na reserva, `reserva_tentativa` conta toda tentativa (10 a cada 10 min por IP, antes de consultar o estoque) e `reserva` conta só as reservas criadas (2 a cada 30 min por IP; recusas por falta de kit ou ponto fechado não gastam esse limite, decisão de 18/12/2026). Relatos não têm IP, aparelho nem contato, e o horário é arredondado para a hora. `eventos` guarda só tipo, ponto (quando faz sentido) e a hora cheia, sem texto de busca e sem bairro (D16). O único cadastro é `administradores`.

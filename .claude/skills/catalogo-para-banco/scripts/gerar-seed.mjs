@@ -18,10 +18,14 @@ const STATUS = new Map([[true, 'disponivel'], [false, 'indisponivel'], [null, 'n
 const DIAS = ['segunda_a_sexta', 'sabado', 'domingo'];
 
 const pontos = cat.pontos_de_apoio;
-// Desde a v1.3 cada ponto traz a cidade (fictícia). Sem ela não há busca por cidade: falha cedo.
-const semCidade = pontos.filter((p) => typeof p.cidade !== 'string' || !p.cidade.trim()).map((p) => p.id);
-if (semCidade.length) {
-  console.error(`Pontos sem "cidade": ${semCidade.join(', ')}`);
+// Campos de texto obrigatórios e não vazios: cidade (desde a v1.3), rua e numero
+// (desde a v1.4, endereço fictício do ponto). Sem eles o INSERT falharia ou a busca
+// ficaria incompleta: falha cedo, apontando ponto e campo.
+const OBRIGATORIOS = ['nome', 'bairro', 'cidade', 'rua', 'numero'];
+const faltando = pontos.flatMap((p) =>
+  OBRIGATORIOS.filter((c) => typeof p[c] !== 'string' || !p[c].trim()).map((c) => `${p.id}.${c}`));
+if (faltando.length) {
+  console.error(`Campos obrigatórios ausentes ou vazios: ${faltando.join(', ')}`);
   process.exit(1);
 }
 const recursos = cat.recursos_dos_banheiros.itens;
@@ -41,8 +45,8 @@ sql(recursos.map((r) => `  (${num(r.id)}, ${q(r.nome)}, ${q(r.descricao)})`).joi
 sql(`INSERT INTO categorias_barreira (id, nome, descricao) VALUES`);
 sql(categorias.map((c) => `  (${num(c.id)}, ${q(c.nome)}, ${q(c.descricao)})`).join(',\n') + ';\n');
 
-sql(`INSERT INTO pontos_apoio (id, nome, bairro, cidade, possui_banheiro, atualizado_em) VALUES`);
-sql(pontos.map((p) => `  (${num(p.id)}, ${q(p.nome)}, ${q(p.bairro)}, ${q(p.cidade)}, ${p.possui_banheiro ? 1 : 0}, NOW())`).join(',\n') + ';\n');
+sql(`INSERT INTO pontos_apoio (id, nome, rua, numero, bairro, cidade, possui_banheiro, atualizado_em) VALUES`);
+sql(pontos.map((p) => `  (${num(p.id)}, ${q(p.nome)}, ${q(p.rua.trim())}, ${q(p.numero.trim())}, ${q(p.bairro)}, ${q(p.cidade)}, ${p.possui_banheiro ? 1 : 0}, NOW())`).join(',\n') + ';\n');
 
 const horarios = [];
 const pr = [];

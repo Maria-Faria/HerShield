@@ -5,7 +5,7 @@ description: Converte `catalogo_hershield.json` no seed MySQL do HerShield (pont
 
 # Catálogo → banco
 
-Fonte: `catalogo_hershield.json` v1.3, na raiz do repositório. Destino: `database/seed.sql`, que deve importar sem erro depois de `database/schema.sql`.
+Fonte: `catalogo_hershield.json` v1.4, na raiz do repositório. Destino: `database/seed.sql`, que deve importar sem erro depois de `database/schema.sql`.
 
 ## Gerar o seed
 
@@ -24,6 +24,7 @@ O script mapeia tudo como descrito abaixo, confere os totais contra `resumo` e *
 | `pontos_de_apoio[].id` ("01"…"10") | `pontos_apoio.id` | Inteiro (`parseInt`), mantendo a ordem |
 | `.nome`, `.bairro`, `.possui_banheiro` | `pontos_apoio.*` | Direto |
 | `.cidade` | `pontos_apoio.cidade` | Direto (desde a v1.3). Três cidades fictícias: Porto Lilás (01, 03, 04, 10), Serra Violeta (02, 05, 06, 09) e Lagoa Magenta (07, 08). O script **falha (exit 1)** se algum ponto vier sem cidade |
+| `.rua`, `.numero` | `pontos_apoio.rua`, `pontos_apoio.numero` | Direto (desde a v1.4), com `trim`. Endereço **fictício** do estabelecimento (nomes neutros de flores e árvores, ex.: "Rua das Violetas", "120"); `numero` é texto. Colunas `NOT NULL` sem `DEFAULT`: o script **falha (exit 1)** e lista `ponto.campo` se `nome`, `bairro`, `cidade`, `rua` ou `numero` vier ausente ou vazio. A validação confere `sem_rua = 0` e `sem_numero = 0` |
 | `.kits_absorventes` | `estoque.saldo_fisico` | Direto; `versao = 0`. **Reservas começam vazias** (decisão 8 do briefing) |
 | `.horario_funcionamento.{segunda_a_sexta,sabado,domingo}` | `horarios (ponto_id, dias, abre, fecha)` | Uma linha por faixa não nula. `null` → **sem linha** = fechado no dia. `00:00–23:59` = 24 horas (mantenha assim; a regra de "aberto agora" trata `fecha = 23:59` como até o fim do dia) |
 | `recursos_dos_banheiros.itens[]` (7) | `recursos (id, nome, descricao)` | Direto |

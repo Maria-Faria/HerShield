@@ -1,5 +1,5 @@
 -- =============================================================================
--- HerShield: conferência do banco contra o `resumo` de catalogo_hershield.json v1.3
+-- HerShield: conferência do banco contra o `resumo` de catalogo_hershield.json v1.4
 -- Base: .claude/skills/catalogo-para-banco/references/validacao.sql
 -- Rode DEPOIS de importar schema.sql + seed.sql. Só leitura.
 -- Compatível com MySQL 5.7/8.0 e MariaDB 10.2+ (sem CTE, sem funções de janela).
@@ -28,34 +28,43 @@ FROM (
                       GROUP BY ponto_id HAVING COUNT(*) = 3) t24
   -- Integridade do seed
   UNION ALL SELECT 11, 'sem_cidade', 0, COUNT(*) FROM pontos_apoio WHERE cidade IS NULL OR TRIM(cidade) = ''
-  UNION ALL SELECT 12, 'pontos_sem_estoque', 0, COUNT(*) FROM pontos_apoio p
+  UNION ALL SELECT 12, 'sem_rua', 0, COUNT(*) FROM pontos_apoio WHERE rua IS NULL OR TRIM(rua) = ''
+  UNION ALL SELECT 13, 'sem_numero', 0, COUNT(*) FROM pontos_apoio WHERE numero IS NULL OR TRIM(numero) = ''
+  UNION ALL SELECT 14, 'pontos_sem_estoque', 0, COUNT(*) FROM pontos_apoio p
                     LEFT JOIN estoque e ON e.ponto_id = p.id WHERE e.ponto_id IS NULL
-  UNION ALL SELECT 13, 'linhas_horarios', 21, COUNT(*) FROM horarios
-  UNION ALL SELECT 14, 'linhas_ponto_recurso (7 pontos x 7)', 49, COUNT(*) FROM ponto_recurso
-  UNION ALL SELECT 15, 'recurso_em_ponto_sem_banheiro', 0, COUNT(*) FROM ponto_recurso pr
+  UNION ALL SELECT 15, 'linhas_horarios', 21, COUNT(*) FROM horarios
+  UNION ALL SELECT 16, 'linhas_ponto_recurso (7 pontos x 7)', 49, COUNT(*) FROM ponto_recurso
+  UNION ALL SELECT 17, 'recurso_em_ponto_sem_banheiro', 0, COUNT(*) FROM ponto_recurso pr
                     JOIN pontos_apoio p ON p.id = pr.ponto_id WHERE p.possui_banheiro = 0
-  UNION ALL SELECT 16, 'recursos', 7, COUNT(*) FROM recursos
-  UNION ALL SELECT 17, 'categorias_barreira', 8, COUNT(*) FROM categorias_barreira
-  UNION ALL SELECT 18, 'saldo_negativo', 0, COUNT(*) FROM estoque WHERE saldo_fisico < 0
-  UNION ALL SELECT 19, 'disponivel_total (view, sem reservas)', 95, COALESCE(SUM(disponivel), 0) FROM v_estoque_disponivel
+  UNION ALL SELECT 18, 'recursos', 7, COUNT(*) FROM recursos
+  UNION ALL SELECT 19, 'categorias_barreira', 8, COUNT(*) FROM categorias_barreira
+  UNION ALL SELECT 20, 'saldo_negativo', 0, COUNT(*) FROM estoque WHERE saldo_fisico < 0
+  UNION ALL SELECT 21, 'disponivel_total (view, sem reservas)', 95, COALESCE(SUM(disponivel), 0) FROM v_estoque_disponivel
   -- Tabelas que começam vazias (decisão 8; sem admin com senha no repositório)
-  UNION ALL SELECT 20, 'reservas_iniciais', 0, COUNT(*) FROM reservas
-  UNION ALL SELECT 21, 'movimentacoes_iniciais', 0, COUNT(*) FROM movimentacoes
-  UNION ALL SELECT 22, 'relatos_iniciais', 0, COUNT(*) FROM relatos
-  UNION ALL SELECT 23, 'eventos_iniciais', 0, COUNT(*) FROM eventos
-  UNION ALL SELECT 24, 'tentativas_iniciais', 0, COUNT(*) FROM tentativas_codigo
-  UNION ALL SELECT 25, 'administradores_no_seed', 0, COUNT(*) FROM administradores
+  UNION ALL SELECT 22, 'reservas_iniciais', 0, COUNT(*) FROM reservas
+  UNION ALL SELECT 23, 'movimentacoes_iniciais', 0, COUNT(*) FROM movimentacoes
+  UNION ALL SELECT 24, 'relatos_iniciais', 0, COUNT(*) FROM relatos
+  UNION ALL SELECT 25, 'eventos_iniciais', 0, COUNT(*) FROM eventos
+  UNION ALL SELECT 26, 'tentativas_iniciais', 0, COUNT(*) FROM tentativas_codigo
+  UNION ALL SELECT 27, 'administradores_no_seed', 0, COUNT(*) FROM administradores
   -- Estrutura: só InnoDB e só utf8mb4_unicode_ci (hashes em ascii_bin)
-  UNION ALL SELECT 26, 'tabelas_nao_innodb', 0, COUNT(*) FROM information_schema.TABLES
+  UNION ALL SELECT 28, 'tabelas_nao_innodb', 0, COUNT(*) FROM information_schema.TABLES
                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' AND ENGINE <> 'InnoDB'
-  UNION ALL SELECT 27, 'tabelas_fora_utf8mb4_unicode_ci', 0, COUNT(*) FROM information_schema.TABLES
+  UNION ALL SELECT 29, 'tabelas_fora_utf8mb4_unicode_ci', 0, COUNT(*) FROM information_schema.TABLES
                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'
                       AND TABLE_COLLATION <> 'utf8mb4_unicode_ci'
-  UNION ALL SELECT 28, 'colunas_texto_fora_do_padrao', 0, COUNT(*) FROM information_schema.COLUMNS
+  UNION ALL SELECT 30, 'colunas_texto_fora_do_padrao', 0, COUNT(*) FROM information_schema.COLUMNS
                     WHERE TABLE_SCHEMA = DATABASE() AND COLLATION_NAME IS NOT NULL
                       AND COLLATION_NAME NOT IN ('utf8mb4_unicode_ci', 'ascii_bin')
                       AND TABLE_NAME IN (SELECT TABLE_NAME FROM information_schema.TABLES
                                          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE')
+  -- Privacidade: criado_em de relatos e eventos sem DEFAULT (a API envia a hora cheia)
+  UNION ALL SELECT 32, 'acao_sem_reserva_tentativa (ENUM desatualizado)', 0, COUNT(*) FROM information_schema.COLUMNS
+                    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tentativas_codigo'
+                      AND COLUMN_NAME = 'acao' AND COLUMN_TYPE NOT LIKE '%''reserva_tentativa''%'
+  UNION ALL SELECT 31, 'criado_em_com_default (relatos, eventos)', 0, COUNT(*) FROM information_schema.COLUMNS
+                    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('relatos', 'eventos')
+                      AND COLUMN_NAME = 'criado_em' AND COLUMN_DEFAULT IS NOT NULL
 ) conferencia
 ORDER BY ordem;
 
@@ -80,6 +89,6 @@ FROM pontos_apoio GROUP BY cidade ORDER BY cidade;
 
 -- 4. Kits por ponto (esperado: 15, 8, 0, 10, 5, 10, 20, 8, 15, 4 para os ids 1 a 10;
 --    só a Biblioteca Municipal, id 3, com 0)
-SELECT p.id, p.nome, p.cidade, p.bairro, v.saldo_fisico, v.reservas_ativas, v.disponivel
+SELECT p.id, p.nome, p.rua, p.numero, p.cidade, p.bairro, v.saldo_fisico, v.reservas_ativas, v.disponivel
 FROM pontos_apoio p JOIN v_estoque_disponivel v ON v.ponto_id = p.id
 ORDER BY p.id;

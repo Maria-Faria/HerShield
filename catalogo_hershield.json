@@ -1,9 +1,10 @@
 {
   "projeto": "HerShield",
-  "versao": "1.3",
+  "versao": "1.4",
   "observacoes": [
     "Pontos de apoio, estoques e recursos fictícios para demonstração.",
     "Cidades e bairros fictícios para demonstração, sem vínculo com municípios ou prefeituras reais.",
+    "v1.4: cada ponto ganhou rua e numero fictícios (nomes neutros de flores e árvores), coerentes com o bairro e a cidade fictícios. Não correspondem a endereços reais.",
     "Zero kits indica indisponibilidade. Sem banheiro, recursos_banheiro é null. Caso contrário, as chaves correspondem aos IDs dos recursos.",
     "Horários de funcionamento fictícios, no horário de Brasília (America/Sao_Paulo). Horário null indica que o ponto não abre nesse dia. O intervalo 00:00–23:59 indica funcionamento 24 horas.",
     "Conteúdo educativo. Não substitui avaliação profissional. Em emergências no Brasil, ligue para o SAMU 192."
@@ -14,6 +15,8 @@
       "nome": "UBS Central",
       "bairro": "Centro",
       "cidade": "Porto Lilás",
+      "rua": "Rua das Violetas",
+      "numero": "120",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -42,6 +45,8 @@
       "nome": "Centro Comunitário",
       "bairro": "Jardim América",
       "cidade": "Serra Violeta",
+      "rua": "Rua dos Girassóis",
+      "numero": "45",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "08:00",
@@ -70,6 +75,8 @@
       "nome": "Biblioteca Municipal",
       "bairro": "Centro",
       "cidade": "Porto Lilás",
+      "rua": "Rua das Hortênsias",
+      "numero": "310",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "09:00",
@@ -98,6 +105,8 @@
       "nome": "Farmácia Solidária",
       "bairro": "Vila Nova",
       "cidade": "Porto Lilás",
+      "rua": "Avenida dos Ipês",
+      "numero": "1580",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "08:00",
@@ -121,6 +130,8 @@
       "nome": "UBS Tinga",
       "bairro": "Tinga",
       "cidade": "Serra Violeta",
+      "rua": "Rua das Orquídeas",
+      "numero": "72",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -146,6 +157,8 @@
       "nome": "Instituto Federal",
       "bairro": "Indaiá",
       "cidade": "Serra Violeta",
+      "rua": "Avenida das Palmeiras",
+      "numero": "2100",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -174,6 +187,8 @@
       "nome": "Farmácia do Povo",
       "bairro": "Poiares",
       "cidade": "Lagoa Magenta",
+      "rua": "Rua dos Jacarandás",
+      "numero": "389",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "00:00",
@@ -197,6 +212,8 @@
       "nome": "Escola Estadual",
       "bairro": "Martim",
       "cidade": "Lagoa Magenta",
+      "rua": "Rua das Margaridas",
+      "numero": "55",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -222,6 +239,8 @@
       "nome": "Comunidade Cultural",
       "bairro": "Aruan",
       "cidade": "Serra Violeta",
+      "rua": "Travessa das Acácias",
+      "numero": "18",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "13:00",
@@ -245,6 +264,8 @@
       "nome": "Universidade",
       "bairro": "Centro",
       "cidade": "Porto Lilás",
+      "rua": "Avenida das Magnólias",
+      "numero": "900",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:30",

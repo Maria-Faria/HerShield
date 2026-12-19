@@ -1,4 +1,4 @@
--- Conferência do seed contra o `resumo` de catalogo_hershield.json v1.3.
+-- Conferência do seed contra o `resumo` de catalogo_hershield.json v1.4.
 -- Rode depois de importar schema.sql + seed.sql. Cada linha mostra o esperado e o obtido.
 
 SELECT 'estabelecimentos' AS metrica, 10 AS esperado, COUNT(*) AS obtido FROM pontos_apoio
@@ -10,6 +10,8 @@ UNION ALL SELECT 'com_ambos', 6, COUNT(*) FROM pontos_apoio p JOIN estoque e ON 
 UNION ALL SELECT 'bairros', 8, COUNT(DISTINCT cidade, bairro) FROM pontos_apoio  -- pares (cidade, bairro)
 UNION ALL SELECT 'cidades', 3, COUNT(DISTINCT cidade) FROM pontos_apoio
 UNION ALL SELECT 'sem_cidade', 0, COUNT(*) FROM pontos_apoio WHERE cidade IS NULL OR TRIM(cidade) = ''
+UNION ALL SELECT 'sem_rua', 0, COUNT(*) FROM pontos_apoio WHERE rua IS NULL OR TRIM(rua) = ''
+UNION ALL SELECT 'sem_numero', 0, COUNT(*) FROM pontos_apoio WHERE numero IS NULL OR TRIM(numero) = ''
 UNION ALL SELECT 'abertos_sabado', 8, COUNT(DISTINCT ponto_id) FROM horarios WHERE dias = 'sabado'
 UNION ALL SELECT 'abertos_domingo', 3, COUNT(DISTINCT ponto_id) FROM horarios WHERE dias = 'domingo'
 UNION ALL SELECT 'funcionamento_24h', 1, COUNT(*) FROM (

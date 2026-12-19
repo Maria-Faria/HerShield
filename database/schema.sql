@@ -30,8 +30,10 @@
 --   reservas finalizadas (status <> 'ativa')  apagadas 7 dias após finalizada_em
 --   relatos rejeitados                         apagados 30 dias após moderado_em
 --   relatos pendentes (nunca moderados)        apagados 30 dias após criado_em
---   relatos moderados: descricao e
---     especificar_outros                       zerados (NULL) 90 dias após moderado_em
+--   relatos: descricao e especificar_outros    zerados (NULL) PELA API no próprio
+--                                              UPDATE da moderação (aprovar ou rejeitar)
+--   relatos moderados com texto (rede de
+--     segurança, se a API falhar)              zerados 90 dias após moderado_em
 --   eventos                                    apagados 180 dias após criado_em
 --   tentativas_codigo                          apagadas 24 horas após janela
 -- =============================================================================
@@ -63,11 +65,17 @@ DROP TABLE IF EXISTS pontos_apoio;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- -----------------------------------------------------------------------------
--- Pontos de apoio (10 no catálogo v1.3, em 3 cidades fictícias)
+-- Pontos de apoio (10 no catálogo v1.4, em 3 cidades fictícias)
+-- rua e numero (desde a v1.4): endereço FICTÍCIO do estabelecimento, vindo do
+--   catálogo. Obrigatórios e sem DEFAULT: o gerador do seed falha se vierem
+--   vazios. É o endereço do ponto, nunca da usuária. numero é texto ("s/n",
+--   "120-A").
 -- -----------------------------------------------------------------------------
 CREATE TABLE pontos_apoio (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nome            VARCHAR(120) NOT NULL,
+  rua             VARCHAR(120) NOT NULL,
+  numero          VARCHAR(20)  NOT NULL,
   bairro          VARCHAR(100) NOT NULL,
   cidade          VARCHAR(100) NOT NULL,
   possui_banheiro TINYINT(1)   NOT NULL DEFAULT 0,
@@ -280,8 +288,11 @@ CREATE TABLE categorias_barreira (
 --   TRIGGER pode exigir SUPER com binlog ligado e o import falharia.
 -- RETENÇÃO: rejeitados são apagados 30 dias após moderado_em (as categorias
 --   saem junto, ON DELETE CASCADE); pendentes nunca moderados são apagados
---   30 dias após criado_em (idx_relatos_moderacao_criado); nos moderados, descricao e
---   especificar_outros viram NULL 90 dias após moderado_em. As contagens
+--   30 dias após criado_em (idx_relatos_moderacao_criado). TEXTO LIVRE: a API
+--   zera descricao e especificar_outros NO MOMENTO DA MODERAÇÃO, no mesmo UPDATE
+--   que grava status_moderacao ('aprovado' ou 'rejeitado'), moderado_em e
+--   moderado_por; o texto só existe enquanto o relato está pendente. O cron
+--   de 90 dias após moderado_em fica só como rede de segurança. As contagens
 --   agregadas (ponto, categoria, data) continuam.
 CREATE TABLE relatos (
   id                 BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -321,25 +332,40 @@ CREATE TABLE relato_categoria (
 --                       ponto_id = NULL (não se guarda onde se buscou).
 --   reserva_sem_estoque reserva recusada por disponivel = 0 (ponto_id preenchido).
 -- Lista fechada de propósito: um tipo novo exige ALTER TABLE.
+-- criado_em: gravado ARREDONDADO PARA A HORA, como em relatos. Com o segundo
+--   exato, cruzar com o access log da HostGator (IP + horário de cada POST)
+--   ligaria um IP a "procurou kit no ponto Y". A API envia o valor:
+--     INSERT INTO eventos (tipo, ponto_id, criado_em)
+--     VALUES (?, ?, DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00'))
+--   Sem DEFAULT (omitir o valor é erro 1364 em modo estrito) e com
+--   chk_eventos_criado_hora (recusa minuto/segundo <> 0 no MySQL 8.0.16+ e no
+--   MariaDB; o 5.7 ignora o CHECK e lá vale só a API).
 -- RETENÇÃO: apagados 180 dias após criado_em (idx_eventos_criado).
 -- -----------------------------------------------------------------------------
 CREATE TABLE eventos (
   id        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   tipo      ENUM('busca_sem_opcao','reserva_sem_estoque') NOT NULL,
   ponto_id  INT UNSIGNED    NULL,
-  criado_em DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  criado_em DATETIME        NOT NULL,
   PRIMARY KEY (id),
   KEY idx_eventos_tipo_criado (tipo, criado_em),
   KEY idx_eventos_ponto_criado (ponto_id, criado_em),
   KEY idx_eventos_criado (criado_em),
-  CONSTRAINT fk_eventos_ponto FOREIGN KEY (ponto_id) REFERENCES pontos_apoio (id)
+  CONSTRAINT fk_eventos_ponto FOREIGN KEY (ponto_id) REFERENCES pontos_apoio (id),
+  CONSTRAINT chk_eventos_criado_hora CHECK (MINUTE(criado_em) = 0 AND SECOND(criado_em) = 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
 -- Rate limit. ip_hash = HMAC-SHA256(ip, RATE_LIMIT_PEPPER): IP em claro NUNCA.
 -- janela = início da janela truncada (ex.: múltiplo de 10 min, em UTC).
--- acao separa o limite de cada endpoint (ex.: reserva = 2 por janela de 30 min
---   por IP, com teto por ponto em TETO_RESERVAS_PCT; 5 relatos; 10 logins).
+-- acao separa o limite de cada endpoint (ex.: 5 relatos; 10 logins).
+--   reserva: 2 reservas CRIADAS a cada 30 min por IP. Só conta quando a reserva
+--     é de fato criada; recusas (sem kit, ponto fechado ou fechando) não gastam
+--     esse limite, para que quem divide IP (rede de celular) não bloqueie outra
+--     pessoa. Junto vale o teto por ponto (TETO_RESERVAS_PCT).
+--   reserva_tentativa: toda tentativa de POST /api/reservas, criada ou não,
+--     10 a cada 10 min por IP, contada antes de consultar o estoque (freio
+--     contra varredura e insistência).
 --   evento: POST de eventos (contagem D16, busca_sem_opcao), para que ninguém
 --   infle o indicador do painel com requisições em massa.
 -- Incremento atômico, depois leia o valor:
@@ -349,7 +375,7 @@ CREATE TABLE eventos (
 -- -----------------------------------------------------------------------------
 CREATE TABLE tentativas_codigo (
   ip_hash  CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  acao     ENUM('reserva','cancelamento','validacao','relato','login','evento') NOT NULL,
+  acao     ENUM('reserva','reserva_tentativa','cancelamento','validacao','relato','login','evento') NOT NULL,
   janela   DATETIME     NOT NULL,
   contagem INT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (ip_hash, acao, janela),

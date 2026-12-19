@@ -189,8 +189,8 @@ async function criarPontoTeste() {
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('${TABELAS_AI.join("','")}');`);
   autoIncOriginal = Object.fromEntries(ai.split(/\r?\n/).map((l) => l.split('\t')).map(([t, v]) => [t, Number(v) || 1]));
   pontoId = Number(
-    await sql1(`INSERT INTO pontos_apoio (nome, bairro, cidade, possui_banheiro)
-                VALUES ('${NOME_TESTE}', 'Teste', 'Teste', 0);
+    await sql1(`INSERT INTO pontos_apoio (nome, rua, numero, bairro, cidade, possui_banheiro)
+                VALUES ('${NOME_TESTE}', 'Rua Teste', '0', 'Teste', 'Teste', 0);
                 SELECT LAST_INSERT_ID();`),
   );
   await sql1(`INSERT INTO estoque (ponto_id, saldo_fisico) VALUES (${pontoId}, 0);`);

@@ -1,5 +1,5 @@
 -- Gerado por .claude/skills/catalogo-para-banco/scripts/gerar-seed.mjs
--- Fonte: catalogo_hershield.json (versão 1.3). Não edite à mão: regenere.
+-- Fonte: catalogo_hershield.json (versão 1.4). Não edite à mão: regenere.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00'; -- DATETIME em UTC (ver database/schema.sql)
 START TRANSACTION;
@@ -23,17 +23,17 @@ INSERT INTO categorias_barreira (id, nome, descricao) VALUES
   (7, 'Local não encontrado', 'Endereço incorreto, estabelecimento inexistente ou dificuldade de localização.'),
   (8, 'Outros', 'Problemas fora das categorias anteriores.');
 
-INSERT INTO pontos_apoio (id, nome, bairro, cidade, possui_banheiro, atualizado_em) VALUES
-  (1, 'UBS Central', 'Centro', 'Porto Lilás', 1, NOW()),
-  (2, 'Centro Comunitário', 'Jardim América', 'Serra Violeta', 1, NOW()),
-  (3, 'Biblioteca Municipal', 'Centro', 'Porto Lilás', 1, NOW()),
-  (4, 'Farmácia Solidária', 'Vila Nova', 'Porto Lilás', 0, NOW()),
-  (5, 'UBS Tinga', 'Tinga', 'Serra Violeta', 1, NOW()),
-  (6, 'Instituto Federal', 'Indaiá', 'Serra Violeta', 1, NOW()),
-  (7, 'Farmácia do Povo', 'Poiares', 'Lagoa Magenta', 0, NOW()),
-  (8, 'Escola Estadual', 'Martim', 'Lagoa Magenta', 1, NOW()),
-  (9, 'Comunidade Cultural', 'Aruan', 'Serra Violeta', 0, NOW()),
-  (10, 'Universidade', 'Centro', 'Porto Lilás', 1, NOW());
+INSERT INTO pontos_apoio (id, nome, rua, numero, bairro, cidade, possui_banheiro, atualizado_em) VALUES
+  (1, 'UBS Central', 'Rua das Violetas', '120', 'Centro', 'Porto Lilás', 1, NOW()),
+  (2, 'Centro Comunitário', 'Rua dos Girassóis', '45', 'Jardim América', 'Serra Violeta', 1, NOW()),
+  (3, 'Biblioteca Municipal', 'Rua das Hortênsias', '310', 'Centro', 'Porto Lilás', 1, NOW()),
+  (4, 'Farmácia Solidária', 'Avenida dos Ipês', '1580', 'Vila Nova', 'Porto Lilás', 0, NOW()),
+  (5, 'UBS Tinga', 'Rua das Orquídeas', '72', 'Tinga', 'Serra Violeta', 1, NOW()),
+  (6, 'Instituto Federal', 'Avenida das Palmeiras', '2100', 'Indaiá', 'Serra Violeta', 1, NOW()),
+  (7, 'Farmácia do Povo', 'Rua dos Jacarandás', '389', 'Poiares', 'Lagoa Magenta', 0, NOW()),
+  (8, 'Escola Estadual', 'Rua das Margaridas', '55', 'Martim', 'Lagoa Magenta', 1, NOW()),
+  (9, 'Comunidade Cultural', 'Travessa das Acácias', '18', 'Aruan', 'Serra Violeta', 0, NOW()),
+  (10, 'Universidade', 'Avenida das Magnólias', '900', 'Centro', 'Porto Lilás', 1, NOW());
 
 INSERT INTO horarios (ponto_id, dias, abre, fecha) VALUES
   (1, 'segunda_a_sexta', '07:00:00', '19:00:00'),
