@@ -21,6 +21,7 @@ O único cadastro é o de **administradores** (`administradores: email, senha_ha
 - Banco guarda só `codigo_hash`: HMAC-SHA256 com `CODIGO_PEPPER` do `.env` (o pepper é passado já validado, nunca lido com `getenv()` na hora do hash). Detalhes na skill `regras-estoque`.
 - O código em claro aparece **só** na resposta do `POST /api/reservas`. Ele nunca vai para log, URL, query string, mensagem de erro, analytics ou e-mail.
 - Cancelamento: `POST /api/reservas/cancelamento` com `{ "codigo": "..." }` no corpo. **Não existe** `DELETE /api/reservas/{codigo}`.
+- Status: `POST /api/reservas/status` com `{ "codigo": "..." }` no corpo → `{"status": "ativa"|"retirada"|"cancelada"|"expirada"}` e nada mais (nem horário, nem ponto). Inexistente, malformado ou já apagado pela retenção: o mesmo 404 neutro do cancelamento.
 
 ## Nada da usuária em URL
 
@@ -37,7 +38,7 @@ Igual a `database/schema.sql`:
 ```sql
 CREATE TABLE tentativas_codigo (
   ip_hash  CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  acao     ENUM('reserva','reserva_tentativa','cancelamento','validacao','relato','login','evento') NOT NULL,
+  acao     ENUM('reserva','reserva_tentativa','cancelamento','status','validacao','relato','login','evento') NOT NULL,
   janela   DATETIME     NOT NULL,
   contagem INT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (ip_hash, acao, janela),
@@ -57,6 +58,7 @@ CREATE TABLE tentativas_codigo (
 | `reserva` | `POST /api/reservas`, **só reservas criadas (201)** (decisão da usuária, 18/12: CGNAT). Conferida e incrementada dentro da transação da reserva, logo depois do lock do estoque (ordem estoque → cota); recusas (409, 404, 400) fazem rollback e não gastam a cota | 30 min | 2 |
 | `reserva_tentativa` | `POST /api/reservas`, toda tentativa, antes de tudo (contra abuso). | 10 min | 10 |
 | `cancelamento` | `POST /api/reservas/cancelamento` | 10 min | 5 |
+| `status` | `POST /api/reservas/status` (o app consulta ao abrir o Início ou a reserva, ao voltar à aba e a cada 30 s na tela da reserva). | 10 min | 30 |
 | `validacao` | retirada no balcão (`POST /api/admin/retiradas`, só com login) | 10 min | 20 |
 | `relato` | `POST /api/relatos` | 10 min | 5 |
 | `login` | `POST /api/admin/login` | 10 min | 10 |

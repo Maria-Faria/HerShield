@@ -2,7 +2,24 @@
 
 **Data:** 18/12/2026 (QA final antes do commit) · **Responsável:** qa-testes · **Escopo:** front-end ligado à API (`VITE_FONTE_DADOS=api`), API PHP (`api/`), banco MySQL local (`hershield`). Telas: Início (com "Ver minha reserva"), `/kits`, `/pontos/:id`, `/reserva`, `/cuidados`, `/cuidados/:id`, `/saude`, `/saude/:id`, `/relatar`.
 
-**Veredito:** front, banco e API verdes. As metas **zero saldo negativo** e **zero retirada duplicada** foram demonstradas no banco e pela API, com conexões e requisições paralelas reais. Pendente para a demo: o painel administrativo no front (critério 9 só existe na API). Achados abertos na seção 5.
+**Veredito:** front, banco e API verdes. As metas **zero saldo negativo** e **zero retirada duplicada** foram demonstradas no banco e pela API, com conexões e requisições paralelas reais. Achados abertos na seção 5.
+
+---
+
+## 0. QA rápido de 19/12 (painel `/equipe` e atualização sem recarregar)
+
+| Item | Resultado |
+| --- | --- |
+| `npm run typecheck` | OK |
+| `npm test` (4 execuções) | 23 arquivos, **365 passaram + 1 falha esperada** (Q1) em 3 delas. Na 1ª, `Reserva.test.tsx > ponto aberto: cria a reserva, abre /reserva e mostra o layout` falhou uma vez e passou sozinho e nas outras 3 execuções da suíte: instabilidade sob carga (Q2) |
+| `npm run build` | OK |
+| `HERSHIELD_TESTES=1 C:/xampp/php/php.exe api/tests/run.php` (portas 8000 a 8010 livres) | **452/452**, exit 0 |
+| Jornada a 402 px, só teclado, API real (`scratchpad/pw/qa-painel.mjs`) | **Passou.** Reserva em `/pontos/07` → Início mostra "Ver minha reserva" → `/reserva`. Uma 2ª aba no detalhe do ponto, sem recarregar, passou de 16 para 15 kits em 60 s (`useAtualizarPontos`, 60 s). Login em `/equipe` com admin temporário (`criar-admin.php`, admin geral), "Confirmar retirada" → "Retirada confirmada"; o mesmo código de novo → "Este kit já foi retirado". A tela `/reserva` da usuária mostrou "Kit retirado!" em 20 s (`useVerificarReserva`, 30 s), e o Início não mostra mais "Ver minha reserva" |
+| axe no painel | Login, Retirada (antes e depois de confirmar), Estoque, Banheiro, Relatos, Indicadores, e `/reserva` com "Kit retirado!": **zero violações** |
+| Critério 9 | **Passou**: Indicadores mostram o selo "dados simulados" e os denominadores |
+| Banco depois | Desfeito: reservas 21 a 24, movimentações 25 a 27, admin 10, 14 linhas novas de `tentativas_codigo` e os 4 arquivos de sessão do admin temporário apagados; `estoque` do ponto 7 voltou a 18 (versão 2); AUTO_INCREMENT restaurado. Conferido: 0 reservas ativas, 0 saldo negativo, 1 admin, 3 movimentações, 1 relato (anterior) |
+
+Notas: no Início, a reserva é conferida só ao abrir a tela e quando a aba volta a ficar visível, sem intervalo (decisão de código: `useVerificarReserva(false)`). Com o Início aberto e visível, "Ver minha reserva" continua até a usuária navegar ou trocar de aba; na `/reserva` atualiza em até 30 s. Os erros 401 (antes do login) e 409 (2ª retirada) no console do painel são esperados.
 
 ---
 
@@ -135,6 +152,7 @@ O que este teste **não** cobre, porque depende da API: rate limit (casos 5 e 15
 | A4 | Séria (axe `scrollable-region-focusable`) | Com a lista do seletor de ponto aberta em `/relatar`, o `<ul role="listbox">` rola e tem `tabIndex={-1}`. O padrão com `aria-activedescendant` funciona pelo teclado (as setas movem a opção e o foco fica na lista), então o impacto real é baixo, mas o axe acusa nos dois modos. Correção sugerida: `tabIndex={0}` na lista ou tirar a rolagem própria | `frontend/src/pages/relato/SeletorPonto.tsx` (linha 121) | frontend-react |
 | A5 | Baixa (aceitável) | No modo discreto, `/cuidados/01` mostra os nomes oficiais das fontes, que contêm "Menstrual" e "Menstruation" (ex.: "Programa Dignidade Menstrual"). A skill `modo-discreto` permite o corpo dos cartões, que a usuária escolheu abrir; título, `h1` e `document.title` estão neutros. Fica para a curadoria decidir | conteúdo de `/cuidados/:id` | curador-conteudo-saude |
 | O3 | Info (ambiente) | A suíte da API supõe banco sem reservas ativas: uma reserva manual aberta faz o 1º teste falhar (94 em vez de 95). Sugestão: o teste descontar as reservas ativas que já existiam, como faz com `tentativas_codigo` | `api/tests/run.php` | backend-php |
+| Q2 | Baixa (instabilidade) | `Reserva.test.tsx > ponto aberto: cria a reserva, abre /reserva e mostra o layout` falhou 1 vez em 4 execuções da suíte completa (19/12) e passou isolado. Provável tempo esgotado sob carga | `frontend/src/pages/Reserva.test.tsx` | frontend-react |
 
 A1 a A3 vêm do QA de 17/12 e não foram reconferidos nesta rodada.
 

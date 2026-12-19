@@ -28,7 +28,7 @@ reservas      (id, ponto_id, codigo_hash CHAR(64) ascii_bin UNIQUE,
                criada_em, expira_em, finalizada_em NULL)
 movimentacoes (id, ponto_id, tipo ENUM('reposicao','retirada','ajuste'),
                quantidade INT (variação COM SINAL), reserva_id NULL UNIQUE, admin_id NULL, criada_em)
-tentativas_codigo (ip_hash, acao ENUM('reserva','reserva_tentativa','cancelamento','validacao','relato','login','evento'),
+tentativas_codigo (ip_hash, acao ENUM('reserva','reserva_tentativa','cancelamento','status','validacao','relato','login','evento'),
                    janela, contagem; PK (ip_hash, acao, janela))
 v_estoque_disponivel (ponto_id, saldo_fisico, reservas_ativas, disponivel)   -- view, só leitura
 ```
@@ -223,6 +223,17 @@ $st->execute([hashCodigo($codigoNorm, $cfg['codigo_pepper'])]);
 ```
 
 `rowCount() === 0` → 404 neutro (não revele se o código existiu, se venceu ou se já foi usado). O kit volta sozinho ao disponível, porque o disponível é derivado.
+
+### Status (`POST /api/reservas/status`)
+
+O app da usuária descobre se o kit já foi retirado no balcão. Código no corpo (`{ "codigo": "482 913" }`), rate limit `status` (30 por 10 min por IP), só leitura:
+
+```sql
+SELECT IF(status = 'ativa' AND expira_em <= NOW(), 'expirada', status) FROM reservas WHERE codigo_hash = ?;
+-- linha → 200 {"status": ...} (nada além disso); sem linha ou código malformado → 404 neutro
+```
+
+A consulta nunca muda o banco (a expiração continua com o cron e a leitura derivada).
 
 ### Expiração e cron
 

@@ -372,6 +372,23 @@ Seção "Horários" do detalhe do ponto (D22, decidido pela usuária em 17/12).
 - Abaixo: "Horário de Brasília." em `corpo` `tinta-suave` (6.43:1 sobre o fundo).
 - Sem fundo próprio (direto sobre `fundo`), `min-h-11` por linha, colunas que quebram em 320 px.
 
+### 4.22–4.30 Componentes do painel da equipe (18/12/2026)
+
+Especificação das telas: `docs/telas/painel.md`. O painel não tem modo discreto e usa "kit" em todos os textos. Reaproveita `BotaoPrimario`, `BotaoSecundario`, `BotaoTexto`, `BadgeStatus`, `CaixaInfo` e `LinkVoltar`.
+
+- **4.22 `MolduraPainel`:** cabeçalho fixo (logo + "Equipe" + "Sair"), linha de escopo em `tinta-suave` e `<main id="conteudo">`. Fundo `fundo` `#F2E2E0`; conteúdo com no máximo 720 px de largura (Indicadores: 1120 px).
+- **4.23 `NavPainel`:** `<nav aria-label="Painel">` com links `<a>`. Abaixo de 1024 px: pílulas `min-h-11`, `px-4`, raio 9999, fundo `superficie` e texto `tinta`, quebrando em mais linhas. A partir de 1024 px: coluna de 240 px. Ativo: `aria-current="page"`, fundo `destaque` `#7B209C` e texto branco **em peso 800 com sublinhado**, para não depender só da cor. Hover: `bg-lilas-100`.
+- **4.24 `CampoCodigo`:** um único input, fundo branco, borda de 2 px `borda-campo` `#A65BC0`, raio 12 px, `min-h-14`, texto de 28 px, peso 800, `tabular-nums`, `tracking-[0.15em]`. Foco: anel padrão afastado 2 px (sem a exceção do `CampoBusca`). Erro: borda `perigo` `#B3261E` + mensagem com ícone X abaixo.
+- **4.25 `ResultadoPainel`:** cartão `superficie`, raio 16 px, borda esquerda de 6 px na cor de texto da variante (`disponivel` / `indisponivel` / `nao_informado`, as mesmas do `BadgeStatus`), ícone de 32 px + título `titulo-secao` + texto `corpo`. Usa `role="status"` no sucesso e `role="alert"` no erro. Ícones: visto, X, `relogio`, "!" (`informacao-36x36.svg`).
+- **4.26 `GrupoRadio`:** `<fieldset>` + `<legend>`, com rádios nativos. Cada opção é um `<label>` de altura mínima 48 px, fundo branco, borda de 2 px `#A65BC0` e raio 12 px. Marcada: borda de 3 px `destaque` + ponto interno. O foco é o anel padrão em volta do `<label>` (via `:has(:focus-visible)`).
+- **4.27 `SeletorEstado`:** `GrupoRadio` de 3 opções para o recurso de banheiro: Disponível / Indisponível / Não informado, cada uma com o ícone `status-*`. A opção marcada ganha o fundo e o texto da variante do `BadgeStatus` e uma borda de 2 px na cor do texto. Distinção por ícone + texto.
+- **4.28 `CartaoRelato`:** `<article>` `superficie`, raio 16 px, `h2` com o ponto, a data em `tinta-suave`, as categorias como etiquetas `lilas-100`/`tinta` e o texto num `<blockquote>` branco com borda `borda-cartao`, só como texto (`pre-wrap`, `overflow-wrap:anywhere`). Botões Aprovar/Rejeitar lado a lado (empilhados abaixo de 360 px). Versão moderada: `BadgeStatus` + "Texto apagado após a moderação." em `tinta-suave`.
+- **4.29 `SeloDadosSimulados`:** pílula com texto real "Dados simulados" (não é imagem), fundo `#FFF4D6`, texto e borda `#6B4E00`, ícone `informacao`, peso 700, `min-h-8`. Fica no topo de Indicadores, acima de todo gráfico.
+- **4.30 `CartaoKpi`, `GraficoBarras` e `EsqueletoPainel`:**
+  - `CartaoKpi`: fundo branco, raio 16 px, rótulo `corpo` `tinta-suave`, número de 32 px peso 800 `tinta` (`tabular-nums`) e, embaixo, "de {total}" em `corpo` `tinta`. Sem cor de status.
+  - `GraficoBarras` (Recharts `BarChart layout="vertical"`): uma série `#7B209C`, barras de 20 px, ponta arredondada de 4 px, 8 px entre barras, trilha `lilas-200` com o denominador, rótulo direto "{v} de {de}" em `tinta` fora da barra, eixo de categorias com os nomes à esquerda (quebram em 2 linhas) e sem grade. Valor "<5": sem barra, trilha tracejada, rótulo "<5" com `aria-label` "menos de 5". `isAnimationActive={false}`. Abaixo vem sempre `<details>` "Ver em tabela".
+  - `EsqueletoPainel`: blocos `lilas-50`, sem animação com `prefers-reduced-motion`, e "Carregando…" `sr-only`.
+
 ---
 
 ## 5. Tokens para o Tailwind
@@ -570,6 +587,26 @@ Detalhe completo em `docs/telas/detalhe-ponto.md` §12. Todos passam; nenhum par
 | "Escolher outro ponto" | `#7B209C` | `#F2E2E0` / hover `#EEDBFB` | 6.62 / 6.39 | 4.5 | Passa |
 | "Horário de Brasília." | `#5C4A60` | `#F2E2E0` | 6.43 | 4.5 | Passa |
 | Foco do campo de busca, colado (4.8) | `#411942` | `#FFFFFF` / `#F2E2E0` | 14.56 / 11.60 | 3.0 | Passa |
+
+### 6.6 Pares do painel da equipe (18/12/2026)
+
+| Elemento | Frente | Fundo | Razão | Mínimo | Resultado |
+| --- | --- | --- | --- | --- | --- |
+| Pílula ativa da navegação | `#FFFFFF` | `#7B209C` | 8.30 | 4.5 | Passa |
+| Barra do gráfico | `#7B209C` | `#FFFFFF` / `#F9F2F9` | 8.30 / 7.55 | 3.0 | Passa |
+| Trilha do denominador | `#EED7FA` | `#FFFFFF` | 1.33 | não exigido | Decorativa; o denominador está em texto |
+| Rótulo do KPI | `#5C4A60` | `#FFFFFF` / `#F9F2F9` | 8.07 / 7.34 | 4.5 | Passa |
+| Opção marcada: Disponível | `#004300` | `#CDF9DA` | 10.07 | 4.5 | Passa |
+| Opção marcada: Indisponível | `#8A1C1C` | `#FDE4E4` | 7.68 | 4.5 | Passa |
+| Opção marcada: Não informado | `#4A3F4D` | `#EDE6EE` | 8.13 | 4.5 | Passa |
+| Borda das opções e dos campos | `#A65BC0` | `#FFFFFF` / `#F9F2F9` | 4.30 / 3.91 | 3.0 | Passa |
+| Borda da opção marcada | `#7B209C` | `#FFFFFF` | 8.30 | 3.0 | Passa |
+| Borda e ícones do `ResultadoPainel` | `#004300` / `#8A1C1C` / `#4A3F4D` | `#F9F2F9` | 10.59 / 8.44 / 9.05 | 3.0 | Passa |
+| Selo "Dados simulados" | `#6B4E00` | `#FFF4D6` | 7.06 | 4.5 | Passa |
+| Erro do campo | `#B3261E` | `#F2E2E0` | 5.21 | 4.5 | Passa |
+| Etiqueta de categoria | `#21021E` | `#EEDBFB` | 14.80 | 4.5 | Passa |
+
+Paleta do gráfico validada com a skill `dataviz` (`validate_palette.js`): uma única série `#7B209C`, sem paleta categórica. Os três pares proibidos da marca não aparecem.
 
 **[decidido] D8, pino de localização.** Decidido pela usuária em 17/12/2026: o pino troca o coral do layout (2.71:1 sobre branco, única cor fora da família rosa/roxo) por **`marca-framboesa` `#B92C59`** (5.89:1 sobre branco, 4.69:1 sobre o fundo). Vale para o botão da Home e para o cartão de ponto.
 
