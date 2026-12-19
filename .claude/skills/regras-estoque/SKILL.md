@@ -28,7 +28,7 @@ reservas      (id, ponto_id, codigo_hash CHAR(64) ascii_bin UNIQUE,
                criada_em, expira_em, finalizada_em NULL)
 movimentacoes (id, ponto_id, tipo ENUM('reposicao','retirada','ajuste'),
                quantidade INT (variação COM SINAL), reserva_id NULL UNIQUE, admin_id NULL, criada_em)
-tentativas_codigo (ip_hash, acao ENUM('reserva','cancelamento','validacao','relato','login','evento'),
+tentativas_codigo (ip_hash, acao ENUM('reserva','reserva_tentativa','cancelamento','validacao','relato','login','evento'),
                    janela, contagem; PK (ip_hash, acao, janela))
 v_estoque_disponivel (ponto_id, saldo_fisico, reservas_ativas, disponivel)   -- view, só leitura
 ```
@@ -128,6 +128,20 @@ try {
 }
 ```
 
+`registrarEvento` grava `eventos.criado_em` **na hora cheia, em UTC**. A coluna não tem `DEFAULT` e tem `CHECK` de hora cheia: sem ela, o `INSERT` falha com 1364; com minuto ou segundo, falha com 3819 (MySQL 8.0.16+ e MariaDB). O minuto exato, cruzado com o access log, ligaria o evento a um IP. Rode fora da transação da reserva e não deixe uma falha aqui trocar o 409 por 500:
+
+```php
+function registrarEvento(PDO $pdo, string $tipo, ?int $pontoId): void {
+    try {
+        $pdo->prepare("INSERT INTO eventos (tipo, ponto_id, criado_em)
+                       VALUES (?, ?, DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00'))")
+            ->execute([$tipo, $pontoId]);
+    } catch (Throwable $e) {
+        error_log('evento_nao_registrado tipo=' . $tipo);   // sem dado da usuária
+    }
+}
+```
+
 O `FOR UPDATE` na linha de `estoque` serializa todas as reservas do mesmo ponto. Por isso a contagem de reservas ativas logo depois é segura. Sem ele, duas transações leem "1 disponível" ao mesmo tempo.
 
 Para **criar** reservas, use sempre esse lock: um `INSERT … SELECT` condicional com contagem de outras linhas não é seguro sob REPEATABLE READ sem lock.
@@ -152,7 +166,9 @@ $r = $st->fetch();
 // Respostas distintas só para o admin autenticado; nunca registrar o código em log.
 if (!$r)                                → rollback, 404 'codigo_invalido'
 if ($adminPontoId !== null && $r['ponto_id'] != $adminPontoId)
-                                        → rollback, 403 'outro_ponto'
+                                        → rollback, 404 'codigo_invalido'   // igual a inexistente: o admin
+                                          // de um ponto não descobre códigos vivos nos outros (revisão 18/12)
+// Rate limit 'validacao' contado por IP E por admin_id (chave HMAC de "admin:<id>").
 if ($r['status'] !== 'ativa')           → rollback, 409 'codigo_ja_usado' / 'reserva_cancelada' / 'codigo_vencido'
 if (!$r['vigente']) {
     UPDATE reservas SET status = 'expirada', finalizada_em = expira_em
@@ -233,9 +249,10 @@ O que não precisa mais existir é apagado. Rode uma vez por dia (por exemplo à
 | Reservas finalizadas (`retirada`, `cancelada`, `expirada`) | 7 dias após `finalizada_em` | apagar; a movimentação da retirada fica, com `reserva_id = NULL` |
 | Relatos `rejeitado` | 30 dias após `moderado_em` | apagar (as linhas de `relato_categoria` saem por `ON DELETE CASCADE`) |
 | Relatos `pendente` nunca moderados | 30 dias após `criado_em` | apagar (decisão da usuária, 18/12) |
-| `descricao` e `especificar_outros` de relatos moderados | 90 dias após `moderado_em` | zerar (`NULL`); categorias e contagens ficam |
+| `descricao` e `especificar_outros` de relatos | na moderação (aprovar ou rejeitar) | zerar (`NULL`) no mesmo `UPDATE` da moderação; categorias e contagens ficam. O R3 abaixo (90 dias) fica como rede |
 | `eventos` | 180 dias após `criado_em` | apagar |
 | `tentativas_codigo` | 24 horas após `janela` | apagar (já está no cron de 5 min acima) |
+| Arquivos de sessão do painel (`SESSION_SAVE_PATH`) | 8 horas após a última gravação | apagar `sess_*` (cron diário, quando a variável estiver definida) |
 
 ```sql
 -- R1. Reservas finalizadas há mais de 7 dias. Uma transação: primeiro solta a
@@ -258,7 +275,8 @@ DELETE FROM relatos
 DELETE FROM relatos
  WHERE status_moderacao = 'pendente' AND criado_em < NOW() - INTERVAL 30 DAY;
 
--- R3. Texto livre de relatos moderados há mais de 90 dias.
+-- R3. Rede: a moderação já zera o texto. Isto pega o que tiver escapado
+--     (ex.: relato moderado antes dessa regra).
 UPDATE relatos SET descricao = NULL, especificar_outros = NULL
  WHERE status_moderacao <> 'pendente' AND moderado_em < NOW() - INTERVAL 90 DAY
    AND (descricao IS NOT NULL OR especificar_outros IS NOT NULL);
@@ -342,7 +360,7 @@ Um milhão de combinações é pouco para resistir sozinho a força bruta. A seg
 1. **HMAC com `CODIGO_PEPPER`** (segredo do `.env`, fora do banco): quem vazar o banco não consegue testar o milhão de códigos offline, porque não tem o pepper. Um SHA-256 puro seria quebrado em segundos.
 2. **Uso único:** depois de `retirada`, `cancelada` ou `expirada`, o código não serve mais (o `UPDATE` exige `status = 'ativa'`).
 3. **TTL de 30 minutos** (`TTL_RESERVA_MIN`): cada código só vale nessa janela, e só existem tantos códigos ativos quanto kits reservados no momento.
-4. **Rate limit por `acao` em `tentativas_codigo`:** `reserva` no `POST /api/reservas` (2 por janela de 30 min por IP), `cancelamento` no `POST /api/reservas/cancelamento`, `validacao` na retirada do balcão (sempre atrás do login de admin). O IP vem só de `REMOTE_ADDR`, e IPv6 é agrupado por /64 (função `ipHash` na skill `privacidade-dados-minimos`). Conte a tentativa **antes** de consultar o banco, inclusive para entrada malformada. Acima do limite: 429 com mensagem neutra. Incremento atômico com `INSERT … ON DUPLICATE KEY UPDATE contagem = contagem + 1` (detalhes na skill `privacidade-dados-minimos`).
+4. **Rate limit por `acao` em `tentativas_codigo`:** no `POST /api/reservas`, `reserva_tentativa` (10 por 10 min por IP, toda tentativa, antes de tudo) e `reserva` (2 por 30 min por IP, **só reservas criadas**: decisão da usuária de 18/12, por causa do CGNAT; conferida e incrementada na transação da reserva **logo depois** do `FOR UPDATE` no estoque (nunca antes: sob REPEATABLE READ a primeira leitura comum fixa o snapshot, e a contagem de ativas veria um estado anterior ao lock; o último kit saiu 3 vezes no teste quando a ordem era a inversa), então uma recusa faz rollback e não gasta a cota, e o lock da linha do IP impede que reservas paralelas do mesmo IP passem de 2), `cancelamento` no `POST /api/reservas/cancelamento`, `validacao` na retirada do balcão (sempre atrás do login de admin). O IP vem só de `REMOTE_ADDR`, e IPv6 é agrupado por /64 (função `ipHash` na skill `privacidade-dados-minimos`). Conte a tentativa **antes** de consultar o banco, inclusive para entrada malformada. Acima do limite: 429 com mensagem neutra. Incremento atômico com `INSERT … ON DUPLICATE KEY UPDATE contagem = contagem + 1` (detalhes na skill `privacidade-dados-minimos`).
 5. **Colisão no `UNIQUE(codigo_hash)`:** gere outro código, no máximo 3 vezes (ver "Criar reserva"). O índice cobre todas as reservas guardadas, inclusive as finalizadas dos últimos 7 dias (o cron de retenção apaga as mais antigas); três tentativas sobram para esse volume.
 
 Regras de manuseio:
@@ -372,7 +390,7 @@ Escreva todos (PHPUnit ou scripts). Os de concorrência precisam de **conexões 
 | 12 | Ponto com `saldo_fisico = 10`, `TETO_RESERVAS_PCT = 50`; 6 reservas seguidas (vindas de IPs diferentes) | 5 criadas; a 6ª recebe `sem_estoque` sem gravar `reserva_sem_estoque`; disponível = 5 |
 | 13 | `CODIGO_PEPPER` ou `RATE_LIMIT_PEPPER` vazio, ausente, com 63 caracteres, não hex, ou os dois iguais | Toda rota devolve 500 `erro_interno`; nenhuma reserva criada; o log não contém o valor |
 | 14 | Cancelamento por `POST /api/reservas/cancelamento` com o código no corpo | Funciona como o caso 7; `DELETE /api/reservas/...` não existe (404/405) |
-| 15 | 3ª reserva do mesmo IP dentro de 30 min | 429 com mensagem neutra, sem consultar o estoque |
+| 15 | 3ª reserva **criada** do mesmo IP dentro de 30 min; recusas antes (409, 404, 400) não contam; 8 reservas em paralelo do mesmo IP | 429 com mensagem neutra; exatamente 2 criadas; a 11ª tentativa em 10 min (`reserva_tentativa`) também recebe 429 |
 | 16 | Cron de retenção com reserva retirada há 8 dias | Reserva apagada; a movimentação continua, com `reserva_id = NULL`; `saldo_fisico` intacto |
 
 Conferências do caso 11:

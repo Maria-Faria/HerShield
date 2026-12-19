@@ -2,7 +2,7 @@
 
 Fonte: `Screens/Support Place details.png` (402 x 874 px, escala 1x). Tokens e componentes: `docs/design-system.md` (seções 4.6 a 4.21, 1.4 e 6.5). Telas ligadas: `docs/telas/encontrar-kit.md` (lista `/kits`) e `docs/telas/home.md`. Cores medidas pixel a pixel; tamanhos marcados como **estimado** vieram da imagem.
 
-Decisões já tomadas que valem aqui (todas pela usuária em 17/12/2026): D3 (margem de 16 px), D7 (borda `#C58AD9` do botão secundário), D8 (pino `#B92C59`), D11 (só o bairro, sem rua), D12 ("Aberto agora · fecha às…"), D14 (sem distância), D17 ("Ver detalhes" não escolhe o ponto), P2 (ponto fechado não aceita reserva) e as decisões desta tela, D19 a D23 (seção 11), todas no padrão recomendado.
+Decisões já tomadas que valem aqui (todas pela usuária em 17/12/2026): D3 (margem de 16 px), D7 (borda `#C58AD9` do botão secundário), D8 (pino `#B92C59`), D11 (na lista, só o bairro; alterada em 18/12: o detalhe mostra a rua fictícia do catálogo v1.4), D12 ("Aberto agora · fecha às…"), D14 (sem distância), D17 ("Ver detalhes" não escolhe o ponto), P2 (ponto fechado não aceita reserva) e as decisões desta tela, D19 a D23 (seção 11), todas no padrão recomendado.
 
 ---
 
@@ -37,7 +37,7 @@ O `LinkVoltar` continua sendo um `<a href>` fixo, nunca `history.back()`. O dest
 
 ## 2. Estrutura semântica
 
-Ordem do layout com os blocos que faltavam (D21, D22, D23). **Posições alteradas pela usuária em 17/12:** o banheiro (D21) fica logo abaixo do cartão de kits, e os horários (D22) logo depois do banheiro. A ordem final é: Voltar, título, resumo, kits, banheiro, horários, "Como retirar" + "Reservar 1 kit" (ou o aviso), "Escolher este ponto" / "Limpar escolha" e "Escolher outro ponto".
+Ordem do layout com os blocos que faltavam (D21, D22, D23). **Posições alteradas pela usuária em 17/12:** o banheiro (D21) fica logo abaixo do cartão de kits, e os horários (D22) logo depois do banheiro. A ordem final é: Voltar, título, resumo, kits, banheiro, horários, "Como retirar" + "Reservar 1 kit" (ou o aviso). ("Escolher este ponto" / "Limpar escolha" e "Escolher outro ponto" saíram em 18/12: D23 removida pela usuária.)
 
 ```
 <a href="#conteudo">Pular para o conteúdo</a>                (Layout)
@@ -51,7 +51,7 @@ Ordem do layout com os blocos que faltavam (D21, D22, D23). **Posições alterad
   <section aria-labelledby="nome-ponto">                      ResumoPonto (4.14)
     <svg pino aria-hidden>
     <h2 id="nome-ponto">{nome}</h2>
-    <p>{bairro}, {cidade}</p>                                 (D11 + D19)
+    <p>{rua}, {numero}, {bairro}, {cidade}</p>                (D19, 18/12)
     <p> relógio + <strong>Aberto agora</strong> · fecha às 18h </p>   LinhaHorario (D12)
   </section>
 
@@ -107,7 +107,7 @@ Fora essa descrição no modo normal, nenhum texto abaixo pode conter "absorvent
 | Voltar | Voltar | igual |
 | `<h1>` | Ponto de apoio (+ `sr-only` ": {nome}") | igual |
 | Nome (`<h2>`) | {nome} do catálogo | igual (os nomes do catálogo são neutros) |
-| Localização (D11 + D19) | {bairro}, {cidade} (ex.: "Tinga, Serra Violeta") | igual |
+| Localização (D19, alterada em 18/12) | {rua}, {numero}, {bairro}, {cidade} (ex.: "Rua das Violetas, 120, Centro, Porto Lilás"); sem rua no catálogo, {bairro}, {cidade} | igual |
 | Horário (D12) | **Aberto agora** · fecha às 18h / **Aberto agora** · 24 horas / **Fechado agora** · abre amanhã às 7h / **Fechado agora** · sem horário previsto | igual |
 | Título do produto (D20) | Kits neste ponto | igual |
 | Descrição do kit, com kits (17/12) | Kit com 4 absorventes | Kit com 4 itens (decidido pela usuária em 17/12) |
@@ -125,11 +125,11 @@ Fora essa descrição no modo normal, nenhum texto abaixo pode conter "absorvent
 | Aviso: fechado sem previsão | **Fechado agora** · sem horário previsto. / Não é possível reservar neste ponto agora. | igual |
 | Aviso: sem kits | **Sem kits agora.** / Escolha outro ponto ou volte mais tarde. | igual |
 | Aviso: kits não informados | **Este ponto não informou os kits.** / Escolha outro ponto ou volte mais tarde. | igual |
-| Escolha, sem ponto escolhido (D23) | Escolher este ponto | igual |
+| Escolha, sem ponto escolhido (D23, removida em 18/12) | Escolher este ponto | igual |
 | Escolha, outro ponto escolhido | Escolher este ponto / abaixo, menor: "Seu ponto agora: {outro nome}" | igual |
 | Escolha, este ponto escolhido | Este é o seu ponto escolhido / botão "Limpar escolha" | igual |
 | Título do banheiro (D21) | Banheiro | igual |
-| Recursos | Água corrente, Privacidade, Tranca na porta, Sabonete, Papel higiênico, Lixeira, Acessibilidade (`nome` do catálogo) | igual |
+| Recursos | Água corrente, Privacidade, Tranca na porta, Sabonete, Papel higiênico, Lixeira, Acessibilidade (`nome` do catálogo). **18/12:** o novo `ListaRecursos` da usuária mostra na ordem do catálogo (Água corrente, Sabonete, Papel higiênico, Lixeira, Tranca na porta, Acessibilidade, Privacidade). | igual |
 | Status do recurso | Disponível / Indisponível / Não informado | igual |
 | Sem banheiro | Este ponto não tem banheiro. / link "Ver pontos com banheiro" | igual |
 | Banheiro desconhecido | Banheiro: não informado | igual |
@@ -357,7 +357,7 @@ Para repetir o mesmo texto, limpe a região antes (`''` → texto), como em `enc
 | Bloco do título | 84 px de altura, texto à esquerda, uma linha | `BlocoTitulo` `esquerda` (4.7) |
 | Resumo | 96 px, fundo `#F2E5F9`, raio ≈ 20 px, sem borda | `ResumoPonto` (4.14): fundo `lilas-50`, raio `bloco`, padding 16 px |
 | Pino | 18 x 24 px, coral `#FF7063` | 24 px, `pino` `#B92C59` (D8) |
-| Endereço | "Rua das Flores, 120, Tinga, Serra Violeta" | "{bairro}, {cidade}" (D11, D19) |
+| Endereço | "Rua das Flores, 120, Tinga, Serra Violeta" | "{rua}, {numero}, {bairro}, {cidade}" com os dados fictícios do catálogo v1.4 (D19, 18/12) |
 | Horário | "Aberto até 18h", sem ícone | relógio 20 px + D12 |
 | Título "Produto disponível" | 22 px, 700 | "Kits neste ponto" (D20), `text-titulo-secao` (22/28, 700) |
 | Cartão do produto | 92 px, quadro 92 x 92 `#F8E2FB`, resto `#F9F1FB` | `CartaoProduto` (4.15) |
@@ -379,7 +379,7 @@ Nenhuma outra correção de contraste é necessária: todos os pares do layout p
 
 ### Já resolvidas por decisões anteriores
 
-- **Rua inventada** ("Rua das Flores, 120"): sai, fica só o bairro (D11).
+- **Rua do layout** ("Rua das Flores, 120"): substituída pela rua e número fictícios do catálogo v1.4 (decisão da usuária em 18/12). As ruas são nomes neutros de flores e árvores e não correspondem a endereços reais. Na lista de `/kits`, os cartões continuam só com o bairro (D11).
 - **"Aberto até 18h"**: vira "**Aberto agora** · fecha às 18h" (D12).
 - **Pino coral**: vira `#B92C59` (D8).
 - **Margens de 6 px e 22 px**: viram 16 px (D3).
@@ -395,6 +395,8 @@ Todas decididas pela usuária em 17/12, no padrão recomendado. As perguntas fic
 > - Não, só "Bairro Tinga"
 
 Decidido pela usuária em 17/12: **sim**, "{bairro}, {cidade}". Motivo: é a tela de conferir para onde ir antes de sair de casa, e o layout já mostra a cidade. Na lista, a cidade continua só nos dados e na busca.
+
+**Alterada pela usuária em 18/12:** com o catálogo v1.4, a linha passa a ser "{rua}, {numero}, {bairro}, {cidade}" (ex.: "Rua das Violetas, 120, Centro, Porto Lilás"), numa linha como no layout, no mesmo estilo (`corpo`, `tinta`). Função `enderecoCompleto` em `src/dados/pontos.ts`; sem rua, volta a "{bairro}, {cidade}".
 
 **[decidido] D20. Qual título acima do número de kits?**
 > O layout diz "Produto disponível". Quando o ponto está sem kits, a tela diria "Produto disponível" e logo abaixo "Sem kits agora". Trocar o título?
@@ -417,12 +419,14 @@ Decidido pela usuária em 17/12: **sim**, seção 5.5. **Posição alterada pela
 
 Decidido pela usuária em 17/12: **sim**, seção 5.6. Ajuda principalmente quando o ponto está fechado. **Posição alterada pela usuária em 17/12: logo depois do banheiro**, antes de "Como retirar" / "Reservar 1 kit".
 
-**[decidido] D23. Onde fica o botão "Escolher este ponto"?**
+**[removida em 18/12] D23. Onde fica o botão "Escolher este ponto"?**
 > Escolher o ponto é uma ação separada (D17), mas o layout não tem esse botão. Colocar logo abaixo de "Reservar 1 kit", com borda clara (como o "Escolher ponto de apoio" da Home)?
 > - **Sim, abaixo de "Reservar 1 kit" (recomendado)**
 > - Não ter o botão nesta tela (escolher só em "Escolher ponto de apoio")
 
 Decidido pela usuária em 17/12: **sim**, `EscolhaPonto` (4.19), logo abaixo de "Reservar 1 kit".
+
+**[removida pela usuária em 18/12] D23.** "Escolher este ponto", "Limpar escolha" e "Escolher outro ponto" saíram desta tela. Depois de "Reservar 1 kit" (ou do aviso) não há mais ações. As linhas de D23 nas seções 2, 3 e 4 ficam só como histórico.
 
 ### Pendências de fluxo
 
@@ -471,7 +475,7 @@ Nenhum dos três pares proibidos da marca aparece nesta tela.
 - [ ] A validade usa o mesmo número de minutos da API, não um "30" fixo no JSX.
 - [ ] O ponto 10 mostra Acessibilidade "Não informado" (cinza, "?"); os pontos 04, 07 e 09 mostram "Este ponto não tem banheiro."; nenhum `null` aparece como "Disponível".
 - [ ] No modo discreto, o ícone do produto vira a caixa sem recarregar; nenhum texto, `alt`, `title` ou `aria-label` contém "absorvente" ou "menstrua" (inclusive a descrição da Lixeira, que não aparece).
-- [ ] O pino é `#B92C59`; não há rua nem distância.
+- [ ] O pino é `#B92C59`; a rua e o número vêm do catálogo (D19, 18/12); não há distância.
 - [ ] Tab segue a ordem 8.1, com foco visível em todos; o foco chega ao `<h1>` ("Ponto de apoio: {nome}") ao abrir.
 - [ ] Escolher e limpar anunciam e movem o foco para o botão que aparece no lugar.
 - [ ] Com a tela aberta na virada do horário (ex.: 18h59 → 19h na UBS Central), o botão some, o aviso aparece e o anúncio sai.

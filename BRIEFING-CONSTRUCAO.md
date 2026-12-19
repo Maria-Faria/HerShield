@@ -3,7 +3,7 @@
 **Saúde e dignidade menstrual para mulheres**
 Hackathon Tech Girls 2026 · Trilha de Saúde Pública · Entrega individual até **21/12/2026, 23h59**
 
-Este documento junta o que dizem o `README.md`, o `HerShield-briefing.pdf` (v2.0) e o `catalogo_hershield.json` (v1.3). O nome oficial do produto é **HerShield**; o nome "Âmparo", que aparece no PDF, não é mais usado. Ele define **o que será construído**, **quais agentes** do Claude Code cuidam de cada parte e **quais skills** cada um usa.
+Este documento junta o que dizem o `README.md`, o `HerShield-briefing.pdf` (v2.0) e o `catalogo_hershield.json` (v1.4). O nome oficial do produto é **HerShield**; o nome "Âmparo", que aparece no PDF, não é mais usado. Ele define **o que será construído**, **quais agentes** do Claude Code cuidam de cada parte e **quais skills** cada um usa.
 
 ---
 

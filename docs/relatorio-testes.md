@@ -1,42 +1,54 @@
 # Relatório de testes do HerShield
 
-**Data:** 18/12/2026 · **Responsável:** qa-testes · **Escopo:** front-end (Início, `/kits`, `/pontos/:id`, `/reserva`, com a reserva **simulada no navegador**) e banco MySQL local (`hershield`). A API PHP ainda não existe.
+**Data:** 18/12/2026 (QA final antes do commit) · **Responsável:** qa-testes · **Escopo:** front-end ligado à API (`VITE_FONTE_DADOS=api`), API PHP (`api/`), banco MySQL local (`hershield`). Telas: Início (com "Ver minha reserva"), `/kits`, `/pontos/:id`, `/reserva`, `/cuidados`, `/cuidados/:id`, `/saude`, `/saude/:id`, `/relatar`.
 
-**Veredito:** a suíte está verde e as metas **zero saldo negativo** e **zero retirada duplicada** foram demonstradas no banco, com sessões concorrentes reais. Nada bloqueia o commit. Os critérios que dependem da API ficam pendentes.
+**Veredito:** front, banco e API verdes. As metas **zero saldo negativo** e **zero retirada duplicada** foram demonstradas no banco e pela API, com conexões e requisições paralelas reais. Pendente para a demo: o painel administrativo no front (critério 9 só existe na API). Achados abertos na seção 5.
 
 ---
 
-## 1. Suíte automática
+## 1. Suíte automática (QA final, 18/12, noite)
 
-| Comando (em `frontend/`) | Resultado |
+| Comando | Resultado |
 | --- | --- |
-| `npm run typecheck` | OK (exit 0) |
-| `npm test`, execução 1 | 17 arquivos, **209 passaram + 1 falha esperada** (`it.fails`, bug Q1), 30,2 s |
-| `npm test`, execução 2 | igual, 30,1 s |
-| `npm test`, execução 3 | igual, 32,3 s |
-| `npm run build` | OK; JS de 314 kB (98 kB gzip), CSS de 24 kB |
+| `npm run typecheck` (em `frontend/`) | OK (exit 0) |
+| `npm test`, execução 1 | 21 arquivos, **330 passaram + 1 falha esperada** (`it.fails`, Q1), 41,9 s |
+| `npm test`, execução 2 | igual |
+| `npm run build` | OK; JS principal de 350 kB (107 kB gzip) |
 | `npm audit` | 0 vulnerabilidades |
+| `HERSHIELD_TESTES=1 C:/xampp/php/php.exe api/tests/run.php` (raiz) | **428/428** (3ª execução; ver abaixo) |
+| `node database/tests/concorrencia.mjs` (raiz) | **30/30** conferências verdes, 41,8 s |
 
-Antes dos testes novos, a linha de base era de 168 testes, também verdes 3 vezes seguidas. Nenhuma instabilidade apareceu.
-
-Banco (da raiz): `node database/tests/concorrencia.mjs` deu **30/30** conferências verdes em 37,9 s. Com `--rodadas 10 --paralelo 30`, deu **40/40** em 76,6 s.
+API: as portas 8000 a 8010 estavam livres. As duas primeiras execuções deram **427/428**; a terceira, às 00:26:48 UTC, depois do vencimento da reserva manual, deu **428/428 (exit 0)**. A única falha foi `GET /api/pontos (antes dos pontos de teste): 95 kits disponíveis (esperado 95, obtido 94)`. A causa é do ambiente, não do código: havia uma reserva **ativa** no banco (id 5, ponto 7, criada às 23:56 UTC, antes deste QA, por uma sessão manual em `localhost:5173`), e o teste supõe banco sem reservas ativas. Ver o achado O3.
 
 ## 2. Critérios da §7
 
 | # | Critério | Resultado | Evidência |
 | --- | --- | --- | --- |
-| 1 | Duas reservas simultâneas pelo último kit: só uma é aceita | **Passou** (banco e simulação) | Banco: 20 sessões `mysql` simultâneas × 5 rodadas e 30 × 10 rodadas. Todas as rodadas terminaram com exatamente 1 reserva e disponível 0. O controle **sem** `FOR UPDATE` vendeu o último kit 20 e 30 vezes, o que prova que o teste detecta a corrida. Simulação: `src/reserva/ReservaProvider.test.tsx`, com 10 toques simultâneos e um serviço lento: só 1 pedido chega ao serviço, 9 recebem a mesma reserva, disponível 0, repetido 20 vezes. A API não existe: o teste HTTP fica pendente |
-| 2 | Código duplicado, vencido ou inválido é rejeitado; uso único | **Passou** no banco; API pendente | Casos 2, 3, 3b, 4, 5, 9 e 7 do script (ver seção 4). No navegador o código é gerado com `crypto.getRandomValues` e não há validação de código fora da API |
-| 3 | Estoque vazio leva a outro ponto ou ao canal de apoio, e a barreira é contada | **Parcial** | Sugestão de outro ponto e canal de apoio: `busca.test.ts` (`sem-kits-na-busca`), `EncontrarKit.test.tsx`, `AvisoSemOpcao`. `/pontos/03` (0 kits) não oferece reserva: aviso em texto + ícone, sem botão desabilitado (Playwright). No banco, o caso 6 nega a reserva. **A contagem da barreira** (`reserva_sem_estoque` / `POST /api/tentativas-sem-opcao`) **está pendente: a API não existe** |
-| 4 | Recurso "não informado" é diferente de "indisponível" | **Passou** | `/pontos/10` mostra "Não informado" (Playwright e `DetalhePonto.test.tsx`). `statusRecurso(null) = 'nao_informado'`. `kitsDisponiveis: null` nunca vira número (`aplicarReservas`) e é recusado pelo serviço (novos testes `it.each` em `ReservaProvider.test.tsx`) |
-| 5 | Rotas do painel recusam acesso sem login | **Pendente: a API não existe** | — |
-| 6 | Jornada completa só com o teclado | **Passou** a 402 px e a 320 px | Seção 3. Zero achados de foco, ordem ou armadilha |
-| 7 | Modo discreto troca todos os termos e ícones sem recarregar | **Passou** | Playwright: um marcador em `window` sobrevive à troca, e nenhum texto, `alt`, `aria-label`, `title`, `src` ou `href` tem termo explícito em nenhuma tela ou estado. Vitest: `src/discreto/varredura.test.tsx` (novo) varre as 10 rotas, os 10 pontos, 5 buscas e a reserva com o código oculto e visível, e inclui um controle positivo no modo normal |
-| 8 | Todo conteúdo educativo mostra a fonte e o aviso de limite | **Pendente** | As telas de cuidados e de sintomas ainda são `EmConstrucao` |
-| 9 | O painel mostra os denominadores e o selo "dados simulados" | **Pendente: a API e o painel não existem** | — |
-| 10 | Nenhum dado pessoal coletado e nenhum segredo no repositório | **Passou** | Nenhum formulário pede dado pessoal e não há `navigator.geolocation` (`privacidade.test.tsx`). Nenhuma requisição externa durante a jornada. A busca e o código não aparecem na URL, no storage nem em cookies; `sessionStorage` guarda só `hershield.discreto` e `hershield.ponto` (id). `.env` está ignorado (`git check-ignore`). Uma varredura dos 188 arquivos versionáveis não achou o valor de `DB_PASS` nem padrões de senha ou token. `.env.example` não tem segredos |
+| 1 | Duas reservas simultâneas pelo último kit: só uma é aceita | **Passou** | API: caso 1, 20 requisições em paralelo em 10 servidores `php -S`, várias rodadas: exatamente 1 reserva criada, 19 `sem_estoque`, disponível 0. Banco: `concorrencia.mjs` (20 sessões `mysql` simultâneas × 5 rodadas; o controle sem `FOR UPDATE` vende o último kit várias vezes, o que prova que o teste detecta a corrida) |
+| 2 | Código duplicado, vencido, inválido ou já usado é rejeitado; 2ª retirada falha | **Passou** | API: caso 2 (mesmo código em 10 balcões ao mesmo tempo: 1 retirada, saldo cai 1, 1 movimentação −1), caso 3, casos 4 e 10 (vencido, antes e depois do cron), caso 5 (`12345`, `abcdef`, `1234567`), caso 9 (colisão: 503 após 3 tentativas), mesmo código cancelado por 10 requisições em paralelo. Banco: casos 2, 3, 3b, 4, 5, 9 |
+| 3 | Estoque vazio leva a outro ponto ou ao canal de apoio, e a barreira é contada | **Passou** | API caso 6: cada recusa grava `reserva_sem_estoque` (19 eventos por rodada); `POST /api/tentativas-sem-opcao` (D16) com rate limit. Front: `busca.test.ts`, `EncontrarKit.test.tsx`, `AvisoSemOpcao`. Expirar e cancelar devolvem o kit (casos 4, 7, 10 e 14; na jornada, "O kit voltou para o ponto") |
+| 4 | "Não informado" diferente de "indisponível" e nunca conta como disponível | **Passou** | `DetalhePonto.test.tsx`, `statusRecurso(null)`, seed `nao_informado`; `kitsDisponiveis: null` nunca vira número |
+| 5 | `/api/admin/*` sem login responde 401 ou 403 | **Passou** | API: "toda rota /api/admin/* sem sessão → 401"; na jornada, `GET /api/admin/relatos` pelo proxy do Vite = 401 |
+| 6 | Jornada completa só com o teclado | **Passou** (402 px, os dois modos) | Seção 1.2: Início → `/kits` → detalhe → "Reservar 1 kit" → Início → "Ver minha reserva" → código → "Cancelar reserva" → confirmação → `/cuidados/01` → `/saude/01` → `/relatar` (ponto pela lista da seta, categoria, descrição, "Enviar relato" = 201). Tudo por Tab/Enter/Espaço/setas, sem clique |
+| 7 | Modo discreto troca termos e ícones sem recarregar; código oculto até "Mostrar código" | **Passou** | Playwright: troca pelo teclado, foco fica no botão ("Modo normal"); código `••• •••` até "Mostrar código", que vira "Ocultar código"; nenhum termo explícito em texto, `alt`, `aria-label`, `title` ou `document.title` nas telas de fluxo. Vitest: `varredura.test.tsx`. Ver achado A5 (nomes das fontes em `/cuidados/01`) |
+| 8 | Todo cartão de conteúdo tem fonte e aviso de limite | **Passou** | `/cuidados/01` e `/saude/01` no navegador mostram fonte, "não substitui" e SAMU 192; `Artigo.test.tsx` e `Sintomas.test.tsx` cobrem os 20 cartões |
+| 9 | Painel mostra denominadores e o selo "dados simulados" | **Parcial** | API: `dados_simulados = true`, todo indicador com `valor` tem `de`, "<5" com denominador. **Não há tela de painel no front** |
+| 10 | Nenhum dado pessoal coletado e nenhum segredo no repositório | **Passou** | `privacidade.test.tsx`; nenhum código em URL na jornada (conferido em todas as requisições); "Nenhum código nem IP em log" (API); peppers do teste só no ambiente do processo |
+| — | Rate limit de reservas, relatos e tentativas de código | **Passou** | API: caso 15 (3ª reserva criada do mesmo IP → 429; 8 em paralelo → exatamente 2; 11ª tentativa → 429), cancelamento, `validacao` (por IP e por admin), relatos, login, `evento` |
 
-## 3. Jornada por teclado, axe e layout (Playwright + Edge, relógio fixo em quinta, 17/12 10h)
+### 1.1 Metas no banco depois de tudo
+
+Depois do `concorrencia.mjs`, da suíte da API e da jornada: `estoque.saldo_fisico < 0` = **0**; `reserva_id` repetido em `movimentacoes` = **0**; as 2 reservas da jornada (ids 6 e 7) estão `cancelada`; os 2 relatos da jornada (ids 4 e 5) foram apagados com o `hershield_app` (option file temporário, já apagado). Ficaram só dados anteriores a este QA, que não foram tocados: a reserva 5 (venceu às 00:26 UTC; reservas ativas agora = 0) e o relato 3 (pendente).
+
+### 1.2 Jornada real no navegador (Playwright + Edge headless, 402 × 874, só teclado, API real)
+
+API em `127.0.0.1:8000` com peppers aleatórios só no ambiente do processo (`.env` intocado); Vite em `localhost:5180` (`--bypass-lock`, a 5173 da sessão manual não foi tocada). Script: `scratchpad/pw/qa-final.mjs`. Os dois servidores foram parados no fim.
+
+- **axe-core** (wcag2a/aa, wcag21a/aa, best-practice) em Início, Início com reserva, `/kits`, detalhe, `/reserva`, diálogo de cancelar, `/cuidados/01`, `/saude/01`, `/relatar` e `/relatar` depois do envio, nos dois modos: **zero violações**, exceto `scrollable-region-focusable` (serious) na lista aberta do seletor de ponto (A4).
+- Console sem erros nos dois modos.
+- O "pontinho azul" do campo opcional de relato não apareceu: a `textarea` focada tem `outline` sólido `#411942` e cursor `#21021E`.
+
+## 3. Histórico: jornada por teclado, axe e layout com a reserva simulada (17/12 10h, relógio fixo)
 
 Script (fora do projeto): `C:\Users\maria\AppData\Local\Temp\claude\s\441816486611\scratchpad\pw\qa-jornada.mjs <largura>`, com axe-core 4 injetado a partir do scratchpad. Regras: wcag2a/aa, wcag21a/aa, wcag22aa e best-practice.
 
@@ -69,7 +81,7 @@ Também conferido à parte (`qa-extra*.mjs`): pino `#B92C59`; borda do botão de
 
 A WCAG 1.4.10 mede o reflow a 320 px CSS, e lá não há rolagem. Por isso o caso não é uma falha AA, mas descumpre o item "zoom de 200%" dos checklists quando a base é um celular de 402 px.
 
-## 4. Teste de concorrência no banco (`database/tests/concorrencia.mjs`)
+## 4. Histórico: teste de concorrência no banco (`database/tests/concorrencia.mjs`)
 
 Usa só Node 22 e o cliente `mysql`, sem dependência nova. Cada sessão concorrente é um processo `mysql` com conexão própria e começa numa barreira de tempo (`DO SLEEP` até o mesmo instante). Um `SLEEP` dentro da seção crítica alarga a janela da corrida. A credencial vem do `.env` e vai para um `--defaults-extra-file` temporário, apagado no fim; nada é impresso.
 
@@ -116,12 +128,15 @@ O que este teste **não** cobre, porque depende da API: rate limit (casos 5 e 15
 | A2 | Baixa | "Pular para o conteúdo" tem 20 px de altura, abaixo da meta de 44 px do projeto. Pela WCAG 2.5.8 (24 px) passa pela exceção de espaçamento | `src/components/Layout.tsx` | frontend-react |
 | A3 | Baixa | "Aberto/Fechado agora" atualiza por `setInterval` de 60 s contado da abertura da tela, sem alinhar ao minuto. Na UBS Central aberta às 18:58:30, o botão "Reservar 1 kit" ainda aparecia às 19:00:17 e sumiu às 19:00:35, com o anúncio. O toque nesse intervalo é seguro, porque `useIrParaReserva` recalcula `podeReservar` | `src/pages/kits/useAgora.ts` | frontend-react |
 | Q1 | Baixa | Dois `cancelar()` no mesmo tique chamam o serviço duas vezes (o `estadoRef` só muda no próximo render). Com a API, isso vira um 2º `POST /api/reservas/cancelamento`, que recebe 404 neutro, sem efeito no estoque. Na UI só aparece com clique duplo muito rápido em "Sim, cancelar". Coberto por um `it.fails` | `src/reserva/ReservaProvider.tsx` | frontend-react |
-| D1 | Baixa (doc) | O comentário de exemplo diz `cancelar: … del('/api/reservas', { codigo })`, mas a regra é `POST /api/reservas/cancelamento` com o código no corpo; não existe DELETE | `src/reserva/servicoReserva.ts` (comentário do topo) | frontend-react |
+| D1 | Baixa (doc) | O comentário de exemplo diz `cancelar: … del('/api/reservas', { codigo })`, mas a regra é `POST /api/reservas/cancelamento` com o código no corpo; não existe DELETE | `src/reserva/servicoReserva.ts` (comentário do topo) | Resolvido (comentário removido) |
 | D2 | Baixa (doc) | `encontrar-kit.md` §1.3 e §13 e o 1º item do checklist de `detalhe-ponto.md` §13 ainda dizem que o item 1 com ponto escolhido leva a `/pontos/04`. A regra de 17/12 (e o app) leva a `/reserva` | `docs/telas/encontrar-kit.md`, `docs/telas/detalhe-ponto.md` | design-acessibilidade (ou frontend-react) |
-| O1 | Info | `CODIGO_PEPPER` e `RATE_LIMIT_PEPPER` estão vazios no `.env` local. A API vai falhar fechada (500) até eles serem gerados | `.env` (não versionado) | backend-php / devops-hostgator |
-| O2 | Info | O `CLAUDE.md` ainda diz "no code yet" e não lista os comandos de build e teste | `CLAUDE.md` | coordenador / documentacao-entrega |
+| O1 | Info | `CODIGO_PEPPER` e `RATE_LIMIT_PEPPER` estão vazios no `.env` local. A API vai falhar fechada (500) até eles serem gerados | `.env` (não versionado) | Resolvido (peppers preenchidos no `.env` local) |
+| O2 | Info | O `CLAUDE.md` ainda diz "no code yet" e não lista os comandos de build e teste | `CLAUDE.md` | Resolvido |
+| A4 | Séria (axe `scrollable-region-focusable`) | Com a lista do seletor de ponto aberta em `/relatar`, o `<ul role="listbox">` rola e tem `tabIndex={-1}`. O padrão com `aria-activedescendant` funciona pelo teclado (as setas movem a opção e o foco fica na lista), então o impacto real é baixo, mas o axe acusa nos dois modos. Correção sugerida: `tabIndex={0}` na lista ou tirar a rolagem própria | `frontend/src/pages/relato/SeletorPonto.tsx` (linha 121) | frontend-react |
+| A5 | Baixa (aceitável) | No modo discreto, `/cuidados/01` mostra os nomes oficiais das fontes, que contêm "Menstrual" e "Menstruation" (ex.: "Programa Dignidade Menstrual"). A skill `modo-discreto` permite o corpo dos cartões, que a usuária escolheu abrir; título, `h1` e `document.title` estão neutros. Fica para a curadoria decidir | conteúdo de `/cuidados/:id` | curador-conteudo-saude |
+| O3 | Info (ambiente) | A suíte da API supõe banco sem reservas ativas: uma reserva manual aberta faz o 1º teste falhar (94 em vez de 95). Sugestão: o teste descontar as reservas ativas que já existiam, como faz com `tentativas_codigo` | `api/tests/run.php` | backend-php |
 
-Não houve achado sério nem crítico. Nenhuma violação do axe.
+A1 a A3 vêm do QA de 17/12 e não foram reconferidos nesta rodada.
 
 ### Passos para reproduzir
 
@@ -129,6 +144,8 @@ Não houve achado sério nem crítico. Nenhuma violação do axe.
 - **A2:** na Home, pressione Tab uma vez e meça o link "Pular para o conteúdo" (139 × 20 px).
 - **A3:** com o relógio em quinta, 18:58:30, abra `/pontos/01` e espere: às 19:00:17 o botão ainda está na tela, e às 19:00:35 some.
 - **Q1:** `npx vitest run src/reserva/ReservaProvider.test.tsx`. O teste "Q1" está marcado como `it.fails`; depois da correção, troque `it.fails` por `it`.
+- **A4:** `/relatar`, Tab até o seletor de ponto, Enter (a lista abre com o foco), rode o axe: `scrollable-region-focusable` em `#…-lista`.
+- **O3:** com uma reserva ativa no banco, rode `HERSHIELD_TESTES=1 C:/xampp/php/php.exe api/tests/run.php`: falha só o 1º teste de `GET /api/pontos`.
 
 ## 6. Checklists de aceite das telas
 
@@ -142,18 +159,25 @@ Não houve achado sério nem crítico. Nenhuma violação do axe.
 - `database/tests/concorrencia.mjs`: teste de concorrência e das invariantes no MySQL.
 - `frontend/src/reserva/ReservaProvider.test.tsx`: 14 testes de invariantes da reserva simulada, inclusive o `it.fails` do Q1.
 - `frontend/src/discreto/varredura.test.tsx`: 28 testes de varredura do modo discreto.
-- `docs/relatorio-testes.md`: este relatório.
+- `docs/relatorio-testes.md`: este relatório (QA final de 18/12 nas seções 1, 1.1, 1.2, 2 e 5).
+- Fora do repositório: `C:/Users/maria/AppData/Local/Temp/claude/s/441816486611/scratchpad/pw/qa-final.mjs` (jornada por teclado + axe contra a API real).
 
 ## 8. Como rodar
 
 ```bash
 cd frontend
 npm run typecheck
-npm test            # Vitest (210 casos, 1 falha esperada marcada com it.fails)
+npm test            # Vitest (331 casos, 1 falha esperada marcada com it.fails)
 npm run build
 npm audit
 
 # da raiz; precisa do .env com DB_* e do cliente mysql (MYSQL_BIN, se não estiver no PATH)
 node database/tests/concorrencia.mjs
 node database/tests/concorrencia.mjs --rodadas 10 --paralelo 30
+
+# API (da raiz; portas 8000 a 8010 livres; peppers gerados pelo próprio teste)
+HERSHIELD_TESTES=1 C:/xampp/php/php.exe api/tests/run.php
+
+# Jornada no navegador (scratchpad/pw, com API em 127.0.0.1:8000 e Vite em outra porta)
+node qa-final.mjs http://localhost:5180
 ```

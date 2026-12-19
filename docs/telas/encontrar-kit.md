@@ -87,7 +87,6 @@ Na Home, quando `pontoId !== null`, o botão de baixo muda (ver `docs/telas/home
           <h3 id="ponto-04">Farmácia Solidária</h3>
           <p> Bairro Vila Nova </p>                      (D11)
           <p> relógio + "Aberto agora · fecha às 22h" </p>   LinhaHorario (D12)
-          <p> "No bairro buscado" </p>                   motivo (D13)
           <p> BadgeStatus "10 kits disponíveis" </p>
           <a href="/pontos/04">Ver detalhes<span class="sr-only">: Farmácia Solidária</span></a>   BotaoPrimario
         </article>
@@ -122,7 +121,6 @@ Toda linha com termo explícito entra em `src/discreto/termos.ts`. Linhas marcad
 | — | Contagem (`<h2>`) | 1 ponto de apoio / {n} pontos de apoio | igual |
 | — | Bairro (D11) | Bairro {bairro} | igual |
 | — | Horário (D12) | Aberto agora · fecha às {hora} / Aberto 24 horas / Fechado agora · abre {quando} às {hora} | igual |
-| — | Motivo (D13) | No bairro buscado / Na cidade buscada / Nome parecido com a busca / Em outro bairro / Aberto agora e com kits | igual |
 | — | Badge de kits | 1 kit disponível / {n} kits disponíveis / Sem kits agora | igual ("kit" é o próprio termo neutro) |
 | — | Botão do cartão | Ver detalhes (+ `sr-only` ": {nome}") | igual |
 | — | Sem resultado | Nenhum ponto encontrado para "{busca}". / Confira o nome ou escolha um bairro: | igual |
@@ -169,7 +167,7 @@ A ordem de cima para baixo (voltar, título, busca, filtro) é igual em todos os
 
 - Ao abrir, o campo está vazio e a lista já mostra **todos os pontos** que passam pelo filtro (o layout mostra resultados com o campo vazio).
 - Ordem: abertos agora primeiro, depois mais kits, depois nome (seção 7.3).
-- Motivo de cada cartão: "Aberto agora e com kits" ou, se fechado, nenhum motivo extra (o horário já explica).
+- Motivo de cada cartão: nenhum (D13 removida pela usuária em 18/12). O horário ("Aberto agora" / "Fechado agora") e o selo de kits já trazem a informação.
 - Contagem: "{n} pontos de apoio".
 - O foco vai para o `<h1>` ao chegar pela SPA (`TituloTela` já faz isso). **Não** dar foco automático ao campo de busca: abriria o teclado do celular e esconderia a lista.
 
@@ -178,7 +176,7 @@ A ordem de cima para baixo (voltar, título, busca, filtro) é igual em todos os
 - Filtragem enquanto digita, com espera de 300 ms depois da última tecla (sem botão "Buscar"). Enter não recarrega nada e mantém o foco no campo.
 - Comparação sem acento e sem maiúsculas em `nome`, `bairro` e `cidade` (`normalize('NFD')` + remoção de marcas).
 - Busca pela cidade devolve os pontos dela: "Porto Lilás" devolve 4, "Serra Violeta" devolve 4 e "Lagoa Magenta" devolve 2.
-- Ordem e motivo: seção 7.3.
+- Ordem: seção 7.3 (sem linha de motivo, D13 removida em 18/12).
 
 ### 5.3 Sem resultado (a busca não combina com nenhum ponto)
 
@@ -266,7 +264,7 @@ O botão do modo discreto troca só o `<h1>` nesta tela, sem perder a busca, o f
 - O badge de kits tem só dois estados nesta tela: com kits (`disponivel`) e sem kits (`indisponivel`). Se a API devolver o número como desconhecido (`null`), mostrar **"Kits: não informado"** com o ícone `status-nao-informado` e o visual neutro. **Nunca** tratar desconhecido como disponível, nem esconder o ponto achando que tem kits.
 - "Aberto agora / Fechado agora" calculado no navegador com a hora de `America/Sao_Paulo`, não a do aparelho.
 
-### 7.3 Ordem e proximidade simulada (D13, D14, decididas)
+### 7.3 Ordem e proximidade simulada (D14, decidida; D13 removida em 18/12)
 
 O catálogo não tem coordenadas, e o app não sabe onde a pessoa está. A "proximidade" é só a relação com o bairro buscado:
 
@@ -362,11 +360,11 @@ Repetir o mesmo texto não é anunciado de novo pelos leitores: se a contagem n�
 
 Todas decididas pela usuária em 17/12/2026.
 
-**[decidido] D11, endereço e nomes.** O layout mostra "Centro Comunitário Ipê, Rua das Flores, 120" e "Espaço Aurora, Rua do Sol, 45", que não existem no catálogo (ele só tem `nome`, `bairro` e `cidade`). Valor final: mostrar o `nome` do catálogo e **só o bairro** ("Bairro {bairro}"), **sem rua inventada**. Rua inventada para ponto fictício poderia coincidir com um endereço real. A cidade entra só nos dados e na busca, não no cartão.
+**[decidido] D11, endereço e nomes.** O layout mostra "Centro Comunitário Ipê, Rua das Flores, 120" e "Espaço Aurora, Rua do Sol, 45", que não existem no catálogo (ele só tem `nome`, `bairro` e `cidade`). Valor final: mostrar o `nome` do catálogo e **só o bairro** ("Bairro {bairro}"), **sem rua inventada**. Rua inventada para ponto fictício poderia coincidir com um endereço real. A cidade entra só nos dados e na busca, não no cartão. **Atualizada em 18/12:** o catálogo v1.4 trouxe rua e número fictícios (nomes neutros de flores e árvores, sem correspondência com endereços reais). Eles aparecem só no detalhe do ponto (D19 em `detalhe-ponto.md`); o cartão da lista continua só com "Bairro {bairro}".
 
 **[decidido] D12, horário.** O layout mostra "Aberto até 18h"; o briefing (§2.1) pede o estado e o próximo horário. Valor final: relógio + "**Aberto agora** · fecha às 18h" / "**Fechado agora** · abre amanhã às 7h" / "**Aberto 24 horas**".
 
-**[decidido] D13, por que o ponto aparece.** Valor final: uma linha curta abaixo do horário, em `corpo` 16 px na cor `tinta-suave`: "No bairro buscado", "Na cidade buscada" (busca pelo nome da cidade, aprovado), "Nome parecido com a busca", "Em outro bairro" ou, sem busca, "Aberto agora e com kits".
+**[removida em 18/12] D13, por que o ponto aparece.** Valor final: uma linha curta abaixo do horário, em `corpo` 16 px na cor `tinta-suave`: "No bairro buscado", "Na cidade buscada" (busca pelo nome da cidade, aprovado), "Nome parecido com a busca", "Em outro bairro". **Removida pela usuária em 18/12:** primeiro saiu "Aberto agora e com kits" (lista sem busca); no mesmo dia, a usuária pediu para tirar a linha inteira. Os cartões não mostram nenhum motivo, com ou sem busca. A ordem por proximidade simulada (D14) continua igual: o nível (bairro, nome, cidade, outro bairro) é calculado só para ordenar.
 
 **[decidido] D14, lista ao abrir e proximidade simulada.** Valor final: ao abrir, listar todos os pontos que passam pelo filtro. A ordem é **bairro buscado primeiro, depois abertos agora, depois mais kits**, com desempate pelo nome (seção 7.3). **Sem distância** em metros ou minutos e sem mapa de "bairros vizinhos".
 
@@ -406,7 +404,6 @@ Calculado com a fórmula de luminância relativa da WCAG. Detalhe também em `do
 | Visto branco na caixa marcada | `#FFFFFF` | `#7B209C` | 8.30 | 3.0 | Passa |
 | Contagem | `#21021E` | `#F2E2E0` | 15.32 | 4.5 | Passa |
 | Nome, bairro, horário | `#21021E` | `#FFFFFF` | 19.23 | 4.5 | Passa |
-| Motivo (D13) | `#5C4A60` | `#FFFFFF` | 8.07 | 4.5 | Passa |
 | Badge "kits disponíveis" (texto e ícone) | `#004300` | `#CDF9DA` | 10.07 | 4.5 | Passa |
 | Badge "Sem kits agora" | `#8A1C1C` | `#FDE4E4` | 7.68 | 4.5 | Passa |
 | Badge "não informado" | `#4A3F4D` | `#EDE6EE` | 8.13 | 4.5 | Passa |

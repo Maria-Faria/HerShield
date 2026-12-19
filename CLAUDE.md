@@ -13,13 +13,13 @@ Agents created during a session only become available as a `subagent_type` after
 HerShield is a menstrual-health web app for the **Hackathon Tech Girls 2026** (Public Health track), due **21/12/2026 23:59**. As of 18/12/2026:
 - **Front-end** (`frontend/`): four screens, Início, `/kits`, `/pontos/:id` and `/reserva`. The reservation is simulated in the browser until the API exists.
 - **Database** (`database/`): schema, generated seed, validation script and a concurrency test. Tested on local MySQL 8.4.13; compatible with MySQL 5.7 and MariaDB 10.2+.
-- **PHP API** (`api/`): **not started yet**. When it is scaffolded, add its commands here.
+- **PHP API** (`api/`): every endpoint of §3.2 plus the admin panel routes (login, session, pickup, restock, bathroom resources, report moderation, indicators), plain PHP 8.2 without Composer. Covered by its own test runner (concurrency, rate limits, CSRF, sessions, retention). The front-end uses it by default (`VITE_FONTE_DADOS=api`).
 
 Further sources: `docs/telas/` (screen specs) and `docs/relatorio-testes.md` (test report).
 
 Sources of truth, in order of precedence:
 1. `BRIEFING-CONSTRUCAO.md`: the build spec (scope, architecture, data model, endpoints, agents, skills, schedule, acceptance criteria). Section 8 records the decisions that resolve conflicts between the other documents. Read it before any non-trivial work.
-2. `catalogo_hershield.json` (v1.3): all fictitious data (3 fictitious cities, 10 support points, 95 kits, 7 bathroom resources, 10 care cards, 10 symptom cards, 8 barrier categories, `resumo` totals).
+2. `catalogo_hershield.json` (v1.4): all fictitious data (3 fictitious cities, 10 support points, 95 kits, 7 bathroom resources, 10 care cards, 10 symptom cards, 8 barrier categories, `resumo` totals).
 3. `README.md`: public product description.
 4. `HerShield-briefing.pdf` (v2.0): original brief; older, and calls the product "Âmparo". That name is retired: use **HerShield** everywhere.
 
@@ -38,6 +38,7 @@ All UI text, data, and docs are in **Brazilian Portuguese**.
 - One test: `npx vitest run src/pages/Inicio.test.tsx -t "<test name>"`
 - `npm run typecheck`
 - `npm audit`: must report 0 high or critical findings
+- Data source: `VITE_FONTE_DADOS=api|local` (`src/api/cliente.ts`). Default `api` in dev and build, `local` in Vitest (catalog + simulated reservation, also the demo fallback). With `api`, the Vite dev server proxies `/api` to `http://127.0.0.1:8000` (start the PHP API first, see below).
 
 Requires **Node 22** (`frontend/.nvmrc`, `"engines": { "node": ">=22" }`; jsdom 31 needs 22.22.2 or later). With nvm-windows: `nvm use 22.24.0`, then open a new terminal and check `node -v`. Main versions: Vite 8.4, Vitest 5.1, jsdom 31, React Router 7.18 (package `react-router`, there is no `react-router-dom`), Tailwind 4.3 via `@tailwindcss/vite` (no `tailwind.config.ts` or PostCSS config), React 19.3, TypeScript 5.9. Tailwind tokens live in the `@theme` block of `src/index.css` and mirror `src/design/tokens.ts`, which keeps the pending decisions D1–D9; `src/design/tokens.test.ts` fails if the two drift apart.
 
@@ -52,13 +53,22 @@ The local credential lives in the root `.env` (copy `.env.example`). Never put t
 
 Details (users and grants, demo admin hash, time zone, version differences, retention): `database/README.md`.
 
+### PHP API (run from the repo root)
+
+Plain PHP 8.2, no Composer. Locally PHP is `C:\xampp\php\php.exe` (not on the PATH). The API reads the root `.env` (or `HERSHIELD_ENV_PATH`); without `CODIGO_PEPPER` and `RATE_LIMIT_PEPPER` every route answers 500.
+
+- Dev server: `C:\xampp\php\php.exe -S 127.0.0.1:8000 -t api/public api/public/router.php`. The Vite dev server proxies `/api` to it, so the admin panel stays same-origin. It needs `CODIGO_PEPPER` and `RATE_LIMIT_PEPPER` (64 hex each): for a local run, export temporary values in that shell only (`node -e "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))"`), never write them to `.env` from a script.
+- Tests (local database only; they refuse to run unless `HERSHIELD_TESTES=1` and `DB_HOST` is `localhost` or `127.0.0.1`): `HERSHIELD_TESTES=1 C:/xampp/php/php.exe api/tests/run.php`. The runner starts and stops its own `php -S` servers on ports 8000–8010 (they must be free), generates temporary peppers in memory and restores the database at the end (10 points, 95 kits, 0 reservations). Unit tests only (no database): add `--unidade`.
+- Crons (CLI only): `php api/cron/expirar.php` every 5 min (expires reservations, clears old rate-limit windows) and `php api/cron/limpar.php` once a day (retention, plus `sess_*` files older than 8 h in `SESSION_SAVE_PATH`).
+- First admin: generate the hash with `php database/scripts/gerar-hash-admin.php` (bcrypt cost 10+ or argon2 only) and paste or pipe it in: `php api/scripts/criar-admin.php --email=<e-mail> [--ponto=<id>]`. Without `--ponto` the admin is global. Without `--email` the script reads the e-mail from STDIN first, then the hash. The password never goes on the command line.
+
 ## Planned architecture
 
 - **Front-end:** React + TypeScript + Vite + Tailwind CSS, Recharts for the admin dashboard, Vitest for tests. Care and symptom content can stay as static JSON in the front-end.
 - **Front-end layout (`frontend/src/`):** discreet mode lives in `discreto/` (dictionary `termos.ts`, `icones.ts`, the context, and the `useModoDiscreto` hook with `t()`/`icone()`); every visible text or icon goes through it. Design tokens are in `design/tokens.ts`, where the still-open design decisions D1–D9 (see `docs/design-system.md`) are isolated constants. Public routes use neutral paths (`/kits`, `/banheiros`, `/cuidados`, `/saude`, `/relatar`, `/pontos`) defined in `rotas.ts`. Screen specs are in `docs/telas/`. The header is fixed on every screen.
-- **Swappable data layers:** `src/dados/pontos.ts` (support points) and `src/reserva/servicoReserva.ts` (reservation, currently simulated) are the only places to change when the PHP API arrives.
+- **Swappable data layers:** `src/dados/pontos.ts` (support points) and `src/reserva/servicoReserva.ts` (reservation) pick the API or the local simulation from `VITE_FONTE_DADOS`; screens never call `fetch` directly.
 - **In-memory state only:** search, reservation and pickup code live in React state and are lost on reload (decision D28: show "Nenhuma reserva aberta").
-- **Only `hershield.modo` and `hershield.ponto` go to `sessionStorage`.** Nothing else is persisted on the device.
+- **Only `hershield.modo` goes to `sessionStorage`** (`hershield.ponto` was removed on 18/12: reserving no longer stores the point). Nothing else is persisted on the device.
 - **Back-end:** PHP REST API under `/api/...` with PDO parameterized queries, server-side validation, admin auth. MySQL database (`database/schema.sql`, `database/seed.sql`).
 - **Hosting:** static build + PHP API on HostGator over HTTPS, `.htaccess` routing for SPA and API, cron job for reservation expiry. Secrets in `.env`, never committed.
 - Data model and endpoint list: `BRIEFING-CONSTRUCAO.md` §3.1–3.2.

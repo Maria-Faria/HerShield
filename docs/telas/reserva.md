@@ -8,11 +8,13 @@ Código: `src/pages/Reserva.tsx`, textos em `src/pages/reserva/decisoes.ts`, con
 
 ## 1. Quando a tela aparece (regra de navegação)
 
-**Regra da usuária em 17/12 (substitui a P1):** com um ponto escolhido, o item 1 da Home ("Preciso de absorvente" / "Preciso de um kit") leva direto a esta tela. Sem ponto escolhido, nada muda: vai para `/kits`.
+**18/12 (decisão da usuária, substitui a regra de 17/12 abaixo):** reservar não guarda o ponto e `hershield.ponto` saiu. O item 1 do Início abre sempre `/kits`; a reserva nasce em "Reservar 1 kit", no detalhe do ponto. Com reserva aberta, o atalho "Ver minha reserva" do Início leva a esta tela (`home.md`, seção 9). Na própria tela: reserva expirada mostra "Reservar de novo"; cancelada mostra "Ver o ponto"; vazia (recarregou) mostra "Ir para o início".
+
+**[substituída em 18/12] Regra da usuária em 17/12:** com um ponto escolhido, o item 1 da Home ("Preciso de absorvente" / "Preciso de um kit") leva direto a esta tela. Sem ponto escolhido, nada muda: vai para `/kits`.
 
 | Origem | O que acontece no toque | "Voltar" leva a |
 | --- | --- | --- |
-| Item 1 da Home, com ponto escolhido | `useIrParaReserva(pontoId, { origem: 'inicio' })` | `/` |
+| Atalho "Ver minha reserva" do Início (18/12) | link com state `{ origem: 'inicio' }` | `/` |
 | "Reservar 1 kit" no detalhe | `useIrParaReserva(id, { origem: 'ponto', origemPonto })` | `/pontos/{id}` (com a origem do detalhe) |
 | Endereço digitado, favorito, recarga | nada é criado | `/` |
 
@@ -43,7 +45,7 @@ Reservar **não** escolhe o ponto (`hershield.ponto` não muda).
     relógio (aria-hidden) + "Válido até <strong>10h30</strong>"
       / <span role="timer" aria-live="off">Faltam 30 min</span> · Uso único        (D29)
   </section>
-  <section aria-labelledby="nome-ponto-reserva"> pino + <h2>{nome}</h2> + {bairro}, {cidade} </section>
+  <section aria-labelledby="nome-ponto-reserva"> pino + <h2>{nome}</h2> + {rua}, {numero}, {bairro}, {cidade} </section>   (D25, 18/12)
   <p> Mostre o código na recepção </p>
   <p> Código válido só nesta demonstração. Sem vínculo com o Meu SUS Digital ou programas públicos. </p>   (M6)
   <button aria-controls="codigo-retirada"> olho + "Ocultar código" | "Mostrar código" </button>
@@ -68,7 +70,7 @@ Reservar **não** escolhe o ponto (`hershield.ponto` não muda).
 | Título do ticket | Código de retirada | igual |
 | Código | visível ("492 816") ao criar | **oculto** ("••• •••") até tocar em "Mostrar código" (D32: ver 4) |
 | Validade | Válido até **{hora}** / **Faltam {n} min** (último minuto: **Faltam 0:45**) · Uso único (D29) | igual |
-| Ponto | {nome} / {bairro}, {cidade} (D25) | igual |
+| Ponto | {nome} / {rua}, {numero}, {bairro}, {cidade} (D25, alterada em 18/12; ex.: "Rua das Violetas, 120, Centro, Porto Lilás") | igual |
 | Instrução | Mostre o código na recepção | igual |
 | Aviso de limite (M6, briefing §3.4; aprovado pela usuária em 18/12) | Código válido só nesta demonstração. Sem vínculo com o Meu SUS Digital ou programas públicos. Fica logo abaixo da instrução, centralizado, em texto secundário (16 px, `text-tinta-suave`), fora da caixa da instrução. Texto em `TEXTOS_RESERVA.limiteDemo` | igual (sem termo explícito) |
 | Botão do código | Ocultar código (olho riscado) / Mostrar código (olho aberto) | igual |
@@ -166,7 +168,7 @@ Todas aplicadas. Textos em `src/pages/reserva/decisoes.ts`; o título em `src/di
 
 **D24. Título no modo normal.** Decidido pela usuária em 17/12: **"Kit reservado!"**, como no mock. No modo discreto continua "Reserva confirmada" (chave `reserva.confirmada`). `docs/design-system.md` 8.1 e a skill `modo-discreto` já foram atualizados. Divergência que resta: o `README.md` (tabela do modo discreto) e o `BRIEFING-CONSTRUCAO.md` ainda citam "Kit menstrual reservado"; a correção é da documentacao-entrega.
 
-**D25. Endereço do ponto.** Decidido pela usuária em 17/12: **só bairro e cidade** ("Tinga, Serra Violeta"), como no detalhe (D11 e D19). Sem rua inventada.
+**D25. Endereço do ponto.** Decidido pela usuária em 17/12: **só bairro e cidade** ("Tinga, Serra Violeta"), como no detalhe (D11 e D19). **Alterada pela usuária em 18/12:** com o catálogo v1.4, mostra rua e número fictícios, igual ao detalhe: "{rua}, {numero}, {bairro}, {cidade}" (função `enderecoCompleto`). Sem rua no catálogo, volta a "{bairro}, {cidade}".
 
 **D26. Confirmação ao cancelar.** Decidido pela usuária em 17/12: **sim, pergunta antes**. Diálogo "Cancelar a reserva?" / "O kit volta a ficar disponível para outras pessoas." com "Não, manter reserva" (foco inicial) e "Sim, cancelar". Detalhes em 5.3 e 7.
 

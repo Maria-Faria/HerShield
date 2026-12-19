@@ -24,7 +24,6 @@ Fonte: `Screens/Home.png` (402 x 874 px). Tokens e componentes: `docs/design-sys
       <li> ItemMenu           → /relatar   </li>
     </ul>
   </nav>
-  BotaoSecundario "Escolher ponto de apoio" → /pontos
 </main>
 <div aria-live="polite" class="sr-only"></div>   anúncios (ver seção 6)
 ```
@@ -32,14 +31,14 @@ Fonte: `Screens/Home.png` (402 x 874 px). Tokens e componentes: `docs/design-sys
 - Largura mínima de 320 px, sem rolagem horizontal. Em telas largas, limite o conteúdo a `max-w-md` (448 px) e centralize.
 - O conteúdo cabe numa tela de 874 px de altura sem rolar. Em telas menores, a página rola normalmente; nada fica fixo no rodapé.
 - As rotas são sugestões neutras (a URL fica visível na barra de endereço) e são iguais nos dois modos. O frontend-react pode trocar os nomes, desde que nenhum seja explícito.
-- **[decidido] D10, destino de "Escolher ponto de apoio".** Decidido pela usuária em 17/12/2026: abre a **busca de pontos por cidade ou bairro (`/pontos`)**, **sem pedir a localização do aparelho** (decisão 6 da §8). O pino é só ilustração, e o botão nunca chama `navigator.geolocation`.
+- **[removido em 18/12] D10.** O botão "Escolher ponto de apoio" saiu do Início a pedido da usuária (a rota `/pontos` continua "em construção"). Texto antigo, para registro: Decidido pela usuária em 17/12/2026: abre a **busca de pontos por cidade ou bairro (`/pontos`)**, **sem pedir a localização do aparelho** (decisão 6 da §8). O pino é só ilustração, e o botão nunca chama `navigator.geolocation`.
 - **[decidido] D3, margem lateral:** 16 px em tudo (bloco do título, itens e botão de baixo).
 
 ## 2. Itens do menu
 
 | # | Chave | Modo normal | Modo discreto | Ícone normal | Ícone discreto | Rota |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `menu.absorvente` | Preciso de absorvente | Preciso de um kit | absorvente (`Icons/absorvente-36x36.svg`) | caixa (`Icons/caixa-36x36.svg`) | `/kits` sem ponto escolhido; `/reserva` com ponto escolhido (seção 9; regra da usuária de 17/12) |
+| 1 | `menu.absorvente` | Preciso de absorvente | Preciso de um kit | absorvente (`Icons/absorvente-36x36.svg`) | caixa (`Icons/caixa-36x36.svg`) | sempre `/kits` (decisão da usuária, 18/12; seção 9) |
 | 2 | `menu.higiene` | Preciso me higienizar | Encontrar banheiro | `Icons/higiene-36x36.svg` (gota) | igual | `/banheiros` |
 | 3 | `menu.cuidados` | Dúvidas sobre cuidados | Cuidados pessoais | `Icons/cuidados-36x36.svg` (livro) | igual | `/cuidados` |
 | 4 | `menu.sintomas` | Tenho dúvidas sobre sintomas | Informações de saúde | `Icons/sintomas-36x36.svg` (coração com pulso) | igual | `/saude` |
@@ -76,12 +75,12 @@ Ordem, rotas e cores (em repouso e no estado interativo) são as mesmas nos dois
 | 1 | "Pular para o conteúdo" | Enter | Invisível até receber foco; leva a `#conteudo` |
 | 2 | Logo (link para `/`) | Enter | |
 | 3 | Botão do modo discreto | Enter ou Espaço | |
+| (4) | "Ver minha reserva" | Enter | Só com reserva aberta (seção 9); os itens seguintes descem uma posição |
 | 4 | Item 1 | Enter | Fica roxo enquanto tem o foco (D6) |
 | 5 | Item 2 | Enter | |
 | 6 | Item 3 | Enter | |
 | 7 | Item 4 | Enter | |
 | 8 | Item 5 | Enter | |
-| 9 | "Escolher ponto de apoio" | Enter | |
 
 - A ordem segue a ordem visual, sem `tabIndex` positivo.
 - O `<h1>` tem `tabIndex={-1}`: recebe foco por código quando a usuária chega à Home pela navegação da SPA, mas não entra na ordem do Tab.
@@ -128,28 +127,16 @@ Nenhum par de texto falha. Detalhe completo em `docs/design-system.md`, seção 
 - [ ] No modo discreto, nenhum texto da coluna "Modo normal" fica no DOM e nenhum `alt` ou `aria-label` contém "absorvente" ou "menstrua".
 - [ ] O botão mostra a ação: olho riscado + "Modo discreto" no modo normal; olho aberto + "Modo normal" no discreto.
 - [ ] O botão não tem `aria-pressed`; a troca anuncia "Textos discretos ativados" ou "Textos originais ativados" (D5).
-- [ ] O pino é `#B92C59` (D8) e a borda do botão de baixo é `#C58AD9` (D7); o botão de baixo tem sempre texto visível.
-- [ ] Tab percorre os 9 elementos na ordem da seção 4, com foco visível em todos.
+- [ ] ~~Pino e borda do botão de baixo (D7, D8)~~: o botão saiu em 18/12.
+- [ ] Tab percorre os 8 elementos (9 com reserva aberta) na ordem da seção 4, com foco visível em todos.
 - [ ] Todos os alvos têm pelo menos 44 px de altura (itens com 68 px, botão de baixo com 56 px, botão do cabeçalho com 44 px).
 - [ ] Sem rolagem horizontal a 320 px e com zoom de 200%.
 - [ ] `lang="pt-BR"` no `<html>` e um único `<h1>`.
-- [ ] O botão "Escolher ponto de apoio" não pede a localização do aparelho.
-- [ ] O item 1 segue a regra da seção 9: `/kits` sem ponto escolhido; com ponto escolhido, `/reserva` (ou o detalhe do ponto, se não der para reservar).
-- [ ] Com ponto escolhido, aparecem "Trocar ponto de apoio" e "Limpar escolha"; limpar anuncia e devolve o foco ao "Escolher ponto de apoio".
+- [ ] O item 1 abre sempre `/kits` (seção 9).
+- [ ] Com reserva aberta, aparece "Ver minha reserva" abaixo do título, sem o código; some ao cancelar ou expirar.
 
-## 9. Ponto de apoio escolhido
+## 9. Item 1 e atalho da reserva (decisões da usuária em 18/12)
 
-Regra definida pela usuária em 17/12/2026. Especificação completa em `docs/telas/encontrar-kit.md`, seção 1.
-
-- Estado: contexto `PontoEscolhidoProvider` + `sessionStorage`, chave `hershield.ponto`, valor só com o `id` do catálogo (ex.: `"04"`). Some ao fechar a aba; nunca vai para URL, log ou servidor.
-- **Item 1 do menu:** sem ponto escolhido, `href="/kits"` (tela "Encontrar kit"). Com ponto escolhido (**regra da usuária em 17/12, substitui a P1**), `href="/reserva"`: o toque recalcula `podeReservar(ponto, agora)` e cria a reserva simulada (ou mostra a que já está ativa) e abre a tela de kit reservado (`reserva.md`). Se o ponto estiver fechado, sem kits ou sem informação, não reserva e abre `/pontos/{id}`, onde o aviso explica o motivo. Rótulo, ícone e ordem não mudam.
-- **Botão de baixo:**
-
-| Estado | Botão | Abaixo |
-| --- | --- | --- |
-| Sem ponto | pino + "Escolher ponto de apoio" → `/pontos` | — |
-| Com ponto | pino + "Trocar ponto de apoio" e, em segunda linha menor, "Escolhido: {nome}" → `/pontos` | `<button>` "Limpar escolha" (`BotaoTexto`, 44 px) |
-
-- "Limpar escolha": apaga a chave, anuncia "Escolha de ponto removida." na região `aria-live` e leva o foco ao link "Escolher ponto de apoio".
-- Ordem de tabulação com ponto escolhido: a da seção 4, com "Limpar escolha" no item 10.
-- Os nomes dos pontos do catálogo são neutros; a segunda linha não precisa de versão discreta.
+- **Sem ponto escolhido.** "Escolher ponto de apoio", "Trocar ponto de apoio", "Limpar escolha" e a chave `hershield.ponto` saíram. Reservar não guarda o ponto. Só `hershield.modo` vai para o `sessionStorage`.
+- **Item 1** ("Preciso de absorvente" / "Preciso de um kit"): abre sempre `/kits`. A reserva nasce em "Reservar 1 kit", no detalhe do ponto (`reserva.md`).
+- **Atalho "Ver minha reserva"** (`inicio.minha-reserva`, igual nos dois modos): `LinkPrimario` logo abaixo do bloco do título, só com reserva ativa e não vencida. Leva a `/reserva` (state `{ origem: 'inicio' }`) para ver o código ou cancelar. Some quando a reserva é cancelada ou expira. O código nunca aparece no atalho. Alvo de 48 px, foco padrão do app, entre o botão do modo e o item 1 na ordem do Tab.

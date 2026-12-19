@@ -37,7 +37,7 @@ Igual a `database/schema.sql`:
 ```sql
 CREATE TABLE tentativas_codigo (
   ip_hash  CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  acao     ENUM('reserva','cancelamento','validacao','relato','login','evento') NOT NULL,
+  acao     ENUM('reserva','reserva_tentativa','cancelamento','validacao','relato','login','evento') NOT NULL,
   janela   DATETIME     NOT NULL,
   contagem INT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (ip_hash, acao, janela),
@@ -50,11 +50,12 @@ CREATE TABLE tentativas_codigo (
 - `janela` = início da janela truncada em UTC, no tamanho da janela daquela `acao`: `gmdate('Y-m-d H:i:s', intdiv(time(), $segundos) * $segundos)`.
 - Incremente de forma atômica, **antes** de consultar o banco (inclusive com entrada malformada), e depois leia o valor:
   `INSERT INTO tentativas_codigo (ip_hash, acao, janela, contagem) VALUES (?, ?, ?, 1) ON DUPLICATE KEY UPDATE contagem = contagem + 1`.
-- Limites por IP (ajustáveis no `.env`, nunca afrouxados para um teste passar), as mesmas ações da skill `regras-estoque`:
+- Limites por IP (nunca afrouxados para um teste passar), as mesmas ações da skill `regras-estoque`. `validacao` conta também por `admin_id`:
 
 | `acao` | Endpoint | Janela | Limite |
 | --- | --- | --- | --- |
-| `reserva` | `POST /api/reservas` | 30 min | 2 |
+| `reserva` | `POST /api/reservas`, **só reservas criadas (201)** (decisão da usuária, 18/12: CGNAT). Conferida e incrementada dentro da transação da reserva, logo depois do lock do estoque (ordem estoque → cota); recusas (409, 404, 400) fazem rollback e não gastam a cota | 30 min | 2 |
+| `reserva_tentativa` | `POST /api/reservas`, toda tentativa, antes de tudo (contra abuso). | 10 min | 10 |
 | `cancelamento` | `POST /api/reservas/cancelamento` | 10 min | 5 |
 | `validacao` | retirada no balcão (`POST /api/admin/retiradas`, só com login) | 10 min | 20 |
 | `relato` | `POST /api/relatos` | 10 min | 5 |
@@ -118,8 +119,9 @@ O cron apaga o que não precisa mais existir (SQL completo na skill `regras-esto
 | Reservas finalizadas | apagar 7 dias após `finalizada_em` (a movimentação fica, com `reserva_id = NULL`) |
 | Relatos `rejeitado` | apagar 30 dias após `moderado_em` |
 | Relatos `pendente` nunca moderados | apagar 30 dias após `criado_em` (decisão da usuária, 18/12) |
-| `descricao` e `especificar_outros` de relatos moderados | zerar 90 dias após `moderado_em` |
-| `eventos` | apagar após 180 dias |
+| `descricao` e `especificar_outros` de relatos | zerar **na moderação** (aprovar ou rejeitar), no mesmo `UPDATE`; o texto só existe enquanto o relato está `pendente`. O passo de 90 dias do cron fica como rede |
+| Arquivos de sessão do painel (`SESSION_SAVE_PATH`) | apagar `sess_*` com mais de 8 h (cron diário) |
+| `eventos` | apagar após 180 dias (`criado_em` já na hora cheia) |
 
 ## Logs
 
@@ -142,7 +144,9 @@ Formulário do catálogo (`problemas_de_atendimento.formulario`):
   ```
 - O `id` do relato também não sai do painel: na área pública só aparecem agregados, e ninguém de fora vê a ordem em que os relatos chegaram.
 - Sem cadastro, sem IP e sem identificador de aparelho junto ao relato.
-- **Moderação:** `status_moderacao` começa `pendente`. Relatos só alteram informação pública (ex.: status de um recurso) depois de aprovados no painel (`PATCH /api/admin/relatos/{id}`).
+- **Moderação:** `status_moderacao` começa `pendente`. Relatos só alteram informação pública (ex.: status de um recurso) depois de aprovados no painel (`PATCH /api/admin/relatos/{id}`). Só o **admin geral** lê e modera relatos (decisão da usuária, 18/12): o admin de um ponto não vê as queixas contra o próprio ponto. Aprovar ou rejeitar **zera `descricao` e `especificar_outros`** no mesmo `UPDATE`; `moderado_em` guarda a primeira moderação (remoderar não adia a retenção).
+- **Dado pessoal no texto:** a API recusa com 422 `possivel_dado_pessoal` texto que pareça e-mail ou tenha 8+ dígitos numa sequência (CPF, RG, telefone), e com 400 caracteres de controle e `\p{Cf}` (inclusive controles bidirecionais).
+- **Indicadores:** contagens de relatos aprovados por ponto ou por categoria abaixo de 5 saem como `"<5"`, com o denominador mantido (`{"valor": "<5", "de": 20}`). O admin de um ponto recebe `"relatos": null`.
 - Exiba relatos **só de forma agregada** (contagens por categoria e por ponto), nunca o texto individual em área pública.
 - Na exibição, escape tudo (React escapa por padrão; nunca use `dangerouslySetInnerHTML` com texto de relato).
 
@@ -183,9 +187,9 @@ Não prometa anonimato absoluto. Prefira "não pedimos dados pessoais". Mostre q
 - [ ] Nenhum log contém código, relato, senha ou IP em claro.
 - [ ] Códigos só em hash (HMAC + pepper); peppers validados no bootstrap (64 hex, diferentes), senão 500.
 - [ ] Nenhum código, termo de busca ou dado da usuária em URL ou query string; cancelamento por `POST /api/reservas/cancelamento`; `GET /api/pontos` sem filtros de busca (decisão nº 12).
-- [ ] Rate limit nas 6 ações (`reserva` 2/30 min, `cancelamento`, `validacao`, `relato`, `login`, `evento`), com IP só de `REMOTE_ADDR` e IPv6 por /64.
+- [ ] Rate limit nas 7 ações (`reserva` 2/30 min só para reservas criadas, `reserva_tentativa` 10/10 min, `cancelamento`, `validacao`, `relato`, `login`, `evento`), com IP só de `REMOTE_ADDR` e IPv6 por /64.
 - [ ] Teto de reservas ativas por ponto (`TETO_RESERVAS_PCT`).
-- [ ] `relatos.criado_em` arredondado para a hora.
+- [ ] `relatos.criado_em` e `eventos.criado_em` arredondados para a hora (`DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00')`; colunas sem `DEFAULT`).
 - [ ] Cron de retenção com os prazos da seção "Retenção".
 - [ ] `.env` ignorado; `.env.example` versionado.
 - [ ] CORS restrito; HTTPS forçado; headers de segurança.
