@@ -25,6 +25,9 @@ final class RateLimit
     public const LIMITES = [
         'reserva'      => [2, 30 * 60],
         'reserva_tentativa' => [10, 10 * 60],
+        // POST /api/reservas/status: o app consulta ao abrir telas, ao voltar à aba
+        // e a cada 30 s na tela da reserva (~20 em 10 min); 30 ainda impede varrer códigos.
+        'status'       => [30, 10 * 60],
         'cancelamento' => [5, 10 * 60],
         'validacao'    => [20, 10 * 60],
         'relato'       => [5, 10 * 60],

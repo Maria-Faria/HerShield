@@ -182,4 +182,26 @@ final class Reservas
             throw new ErroHttp(404, 'codigo_invalido');
         }
     }
+
+    /**
+     * Status da reserva para o app da usuária (só leitura). 'ativa' já vencida
+     * sai 'expirada' (o cron ainda não varreu). Inexistente, malformado ou já
+     * apagado pela retenção: o mesmo 404 neutro do cancelamento. Nenhum outro
+     * dado sai (nem horário, nem ponto).
+     * @return 'ativa'|'retirada'|'cancelada'|'expirada'
+     */
+    public function status(mixed $codigoInformado): string
+    {
+        $codigo = Seguranca::normalizarCodigo($codigoInformado);
+        if ($codigo === null) {
+            throw new ErroHttp(404, 'codigo_invalido');
+        }
+        $st = $this->pdo->prepare("SELECT IF(status = 'ativa' AND expira_em <= NOW(), 'expirada', status) FROM reservas WHERE codigo_hash = ?");
+        $st->execute([Seguranca::hashCodigo($codigo, $this->cfg['codigo_pepper'])]);
+        $status = $st->fetchColumn();
+        if ($status === false) {
+            throw new ErroHttp(404, 'codigo_invalido');
+        }
+        return (string) $status;
+    }
 }

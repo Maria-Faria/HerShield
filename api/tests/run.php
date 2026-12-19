@@ -213,7 +213,10 @@ try {
     Teste::ok(isset($r['headers']['content-security-policy']), 'header Content-Security-Policy');
     $pontos = $r['json']['pontos'] ?? [];
     Teste::igual(10, count($pontos), '10 pontos');
-    Teste::igual(95, array_sum(array_column($pontos, 'kits_disponiveis')), '95 kits disponíveis (sem reservas)');
+    // Independe de reservas reais abertas: compara com saldo − ativas vigentes, por ponto.
+    $esperadoDisp = (int) um($pdo, "SELECT COALESCE(SUM(GREATEST(0, CAST(e.saldo_fisico AS SIGNED) - (SELECT COUNT(*) FROM reservas r
+        WHERE r.ponto_id = e.ponto_id AND r.status = 'ativa' AND r.expira_em > NOW()))), 0) FROM estoque e");
+    Teste::igual($esperadoDisp, array_sum(array_column($pontos, 'kits_disponiveis')), "kits disponíveis = saldo − reservas ativas ({$esperadoDisp})");
     Teste::ok(!str_contains($r['bruto'], 'descricao'), 'nenhum campo descricao (recursos sem descrição)');
     Teste::igual('01', $pontos[0]['id'] ?? null, 'id no formato do catálogo ("01")');
     $statusRec = [];
@@ -442,6 +445,41 @@ try {
     ksort($cont);
     Teste::igual([201 => 2, 429 => 6], $cont, '8 reservas em paralelo do mesmo IP → exatamente 2 criadas, 6 recebem 429');
     Teste::igual($antesD + 2, (int) um($pdo, 'SELECT COUNT(*) FROM reservas WHERE ponto_id = ?', [$D]), 'só 2 reservas novas no ponto (a cota não reabre a corrida)');
+
+    Teste::grupo('POST /api/reservas/status (código no corpo)');
+    esperarJanela(600, 60);
+    $st = static fn (string $c, string $ip, array $h = []) => Http::req('POST', '/api/reservas/status', ['codigo' => $c], $ip, null, $h);
+    $c1 = reservar($D, Ips::novo())['json']['codigo'] ?? '';
+    $r = $st($c1, Ips::novo());
+    Teste::ok($r['status'] === 200 && $r['json'] === ['status' => 'ativa'], 'reserva aberta → 200 {"status":"ativa"} (nada além do status)');
+    Teste::igual(['status' => 'ativa'], $st(substr($c1, 0, 3) . ' ' . substr($c1, 3), Ips::novo())['json'], 'aceita o código com espaço');
+    cancelar($c1, Ips::novo());
+    Teste::igual(['status' => 'cancelada'], $st($c1, Ips::novo())['json'], 'depois do cancelamento → cancelada');
+    $c2 = reservar($D, Ips::novo())['json']['codigo'] ?? '';
+    $pdo->prepare('UPDATE reservas SET criada_em = NOW() - INTERVAL 40 MINUTE, expira_em = NOW() - INTERVAL 5 MINUTE WHERE codigo_hash = ?')
+        ->execute([HerShield\Seguranca::hashCodigo($c2, $PEPPER_CODIGO)]);
+    Teste::igual(['status' => 'expirada'], $st($c2, Ips::novo())['json'], "vencida e ainda 'ativa' no banco → expirada");
+    Teste::igual('ativa', um($pdo, 'SELECT status FROM reservas WHERE codigo_hash = ?', [HerShield\Seguranca::hashCodigo($c2, $PEPPER_CODIGO)]), 'a consulta não altera o banco');
+    foreach (['000000', '12345', 'abcdef'] as $ruim) {
+        $r = $st($ruim, Ips::novo());
+        Teste::ok($r['status'] === 404 && $r['json'] === ['erro' => 'codigo_invalido'], "{$ruim} → 404 neutro (igual ao cancelamento)");
+    }
+    Teste::igual(400, Http::req('POST', '/api/reservas/status', ['codigo' => $c1, 'ponto_id' => '01'], Ips::novo())['status'], 'chave extra → 400');
+    Teste::igual(415, Http::req('POST', '/api/reservas/status', '{"codigo":"123456"}', Ips::novo(), null, ['Content-Type' => 'text/plain'])['status'], 'text/plain → 415');
+    Teste::igual(403, $st($c1, Ips::novo(), ['Origin' => 'https://outro.example'])['status'], 'Origin de fora → 403');
+    Teste::igual(405, Http::req('GET', '/api/reservas/status', null, Ips::novo())['status'], 'GET → 405');
+    Teste::igual(400, Http::req('POST', '/api/reservas/status?codigo=' . $c1, ['codigo' => $c1], Ips::novo())['status'], 'código na URL → 400');
+    $ipS = Ips::novo();
+    $sts = [];
+    for ($i = 0; $i < 30; $i++) {
+        $sts[] = $st('000000', $ipS)['status'];
+    }
+    Teste::igual(array_fill(0, 30, 404), $sts, '30 consultas em 10 min → respondidas');
+    $r = $st($c1, $ipS);
+    Teste::ok($r['status'] === 429 && $r['json'] === ['erro' => 'limite'] && isset($r['headers']['retry-after']), '31ª → 429 limite, com Retry-After');
+    Teste::igual(404, cancelar('000000', $ipS)['status'], 'o limite de status não gasta o de cancelamento');
+    Teste::igual(31, (int) um($pdo, "SELECT SUM(contagem) FROM tentativas_codigo WHERE ip_hash = ? AND acao = 'status'",
+        [HerShield\Seguranca::ipHash($ipS, $PEPPER_RATE)]), "as 31 consultas gravadas em acao = 'status'");
 
     // ================================================================ fechado e validação
     Teste::grupo('Ponto fechado, inexistente e corpo inválido');
@@ -750,7 +788,11 @@ try {
         Teste::igual($INICIO['reservas'], (int) um($pdo, 'SELECT COUNT(*) FROM reservas'), "reservas = {$INICIO['reservas']}");
         Teste::igual($INICIO['movimentacoes'], (int) um($pdo, 'SELECT COUNT(*) FROM movimentacoes'), "movimentações = {$INICIO['movimentacoes']}");
         Teste::igual($INICIO['eventos'], (int) um($pdo, 'SELECT COUNT(*) FROM eventos'), "eventos = {$INICIO['eventos']}");
-        Teste::igual(count($TENTATIVAS_INICIO), (int) um($pdo, 'SELECT COUNT(*) FROM tentativas_codigo'), 'tentativas_codigo como antes');
+        // As janelas reais com mais de 24 h podem ter sido apagadas pelo cron que a suíte roda (retenção normal).
+        $limite24 = (string) um($pdo, 'SELECT NOW() - INTERVAL 24 HOUR');
+        $vivas = count(array_filter($TENTATIVAS_INICIO, static fn ($t) => $t[2] >= $limite24));
+        $agora = (int) um($pdo, 'SELECT COUNT(*) FROM tentativas_codigo');
+        Teste::ok($agora >= $vivas && $agora <= count($TENTATIVAS_INICIO), "tentativas_codigo como antes (só as reais; {$agora} de " . count($TENTATIVAS_INICIO) . ", as de mais de 24 h podem ter saído)");
         Teste::igual($INICIO['relatos'], (int) um($pdo, 'SELECT COUNT(*) FROM relatos'), "relatos = {$INICIO['relatos']}");
         Teste::igual($INICIO['admins'], (int) um($pdo, 'SELECT COUNT(*) FROM administradores'), "administradores = {$INICIO['admins']}");
         foreach ($aiRestaurado ? $AI : [] as $t => $v) {

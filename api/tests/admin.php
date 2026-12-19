@@ -94,7 +94,7 @@ function testesAdmin(PDO $pdo): void
     // ============================================================ 401
     Teste::grupo('Painel: toda rota /api/admin/* sem sessão → 401');
     $rotas = [
-        ['GET', '/api/admin/sessao', null], ['POST', '/api/admin/logout', []],
+        ['GET', '/api/admin/sessao', null], ['POST', '/api/admin/logout', []], ['GET', '/api/admin/estoque', null],
         ['POST', '/api/admin/retiradas', ['codigo' => '123456']], ['POST', '/api/admin/reposicoes', ['ponto_id' => $idJ, 'quantidade' => 1]],
         ['PATCH', "/api/admin/pontos/{$idJ}/recursos", ['recursos' => ['01' => 'disponivel']]], ['GET', '/api/admin/relatos', null],
         ['PATCH', '/api/admin/relatos/1', ['status' => 'aprovado']], ['GET', '/api/admin/indicadores', null],
@@ -218,6 +218,8 @@ function testesAdmin(PDO $pdo): void
     Teste::igual(1, (int) um($pdo, "SELECT COUNT(*) FROM movimentacoes WHERE reserva_id = ? AND tipo = 'retirada' AND quantidade = -1 AND admin_id = ?", [$resId, $balcao['id']]), '1 movimentação -1 com reserva_id e admin_id');
     Teste::ok(um($pdo, "SELECT finalizada_em IS NOT NULL AND status = 'retirada' FROM reservas WHERE id = ?", [$resId]) == 1, "reserva 'retirada' com finalizada_em");
     Teste::igual(['status', 'ponto_id', 'saldo_fisico', 'reservas_ativas', 'kits_disponiveis'], array_keys($ok[0]['json'] ?? []), 'corpo da retirada');
+    $r = Http::req('POST', '/api/reservas/status', ['codigo' => $cod], Ips::novo());
+    Teste::ok($r['status'] === 200 && $r['json'] === ['status' => 'retirada'], 'POST /api/reservas/status depois da retirada → retirada');
 
     Teste::grupo('Caso 3 e recusas da retirada');
     $saldo = (int) um($pdo, 'SELECT saldo_fisico FROM estoque WHERE ponto_id = ?', [$J]);
@@ -279,7 +281,21 @@ function testesAdmin(PDO $pdo): void
     $saldoJ = (int) um($pdo, 'SELECT saldo_fisico FROM estoque WHERE ponto_id = ?', [$J]);
     $ativasJ = (int) um($pdo, "SELECT COUNT(*) FROM reservas WHERE ponto_id = ? AND status = 'ativa' AND expira_em > NOW()", [$J]);
     $r = adm('POST', '/api/admin/reposicoes', $cJ, ['ponto_id' => $idJ, 'tipo' => 'ajuste', 'quantidade' => -($saldoJ - $ativasJ + 1)]);
-    Teste::ok($r['status'] === 409 && $r['json'] === ['erro' => 'abaixo_das_reservas'], "ajuste que deixaria saldo < reservas ativas ({$ativasJ}) → 409 abaixo_das_reservas");
+    Teste::ok($r['status'] === 409 && $r['json'] === ['erro' => 'abaixo_das_reservas', 'saldo_fisico' => $saldoJ, 'reservas_ativas' => $ativasJ],
+        "ajuste que deixaria saldo < reservas ativas ({$ativasJ}) → 409 abaixo_das_reservas, com saldo_fisico e reservas_ativas");
+
+    Teste::grupo('Painel: GET /api/admin/estoque');
+    $r = adm('GET', '/api/admin/estoque', $cGeral);
+    $lista = $r['json']['pontos'] ?? [];
+    $porId = array_column($lista, null, 'ponto_id');
+    Teste::ok($r['status'] === 200 && count($lista) === (int) um($pdo, 'SELECT COUNT(*) FROM estoque'), 'admin geral: todos os pontos com estoque');
+    Teste::igual(['ponto_id', 'nome', 'saldo_fisico', 'reservas_ativas', 'kits_disponiveis'], array_keys($lista[0] ?? []), 'campos de cada ponto');
+    Teste::ok(($porId[$idJ]['saldo_fisico'] ?? null) === $saldoJ && ($porId[$idJ]['reservas_ativas'] ?? null) === $ativasJ
+        && ($porId[$idJ]['kits_disponiveis'] ?? null) === $saldoJ - $ativasJ, 'ponto J: saldo, ativas e disponível batem com o banco');
+    $r = adm('GET', '/api/admin/estoque', $cJ);
+    Teste::ok($r['status'] === 200 && array_column($r['json']['pontos'] ?? [], 'ponto_id') === [$idJ], 'admin do ponto J: só o J');
+    Teste::igual(400, adm('GET', '/api/admin/estoque?ponto=01', $cGeral)['status'], 'filtro na URL → 400');
+
     Teste::igual($saldoJ, (int) um($pdo, 'SELECT saldo_fisico FROM estoque WHERE ponto_id = ?', [$J]), 'saldo intacto');
     $r = adm('POST', '/api/admin/reposicoes', $cJ, ['ponto_id' => $idJ, 'tipo' => 'ajuste', 'quantidade' => -($saldoJ - $ativasJ)]);
     Teste::ok($r['status'] === 200 && $r['json']['saldo_fisico'] === $ativasJ && $r['json']['kits_disponiveis'] === 0, 'ajuste até o limite → saldo = reservas ativas, disponível 0');

@@ -33,6 +33,7 @@ final class App
         ['GET',   '#^/api/pontos/(\d{1,10})$#',              'detalharPonto'],
         ['POST',  '#^/api/reservas$#',                       'criarReserva'],
         ['POST',  '#^/api/reservas/cancelamento$#',          'cancelarReserva'],
+        ['POST',  '#^/api/reservas/status$#',                'statusReserva'],
         ['POST',  '#^/api/tentativas-sem-opcao$#',           'registrarSemOpcao'],
         ['POST',  '#^/api/relatos$#',                        'criarRelato'],
         ['POST',  '#^/api/admin/login$#',                    'login'],
@@ -44,6 +45,7 @@ final class App
         ['GET',   '#^/api/admin/relatos$#',                  'listarRelatos'],
         ['PATCH', '#^/api/admin/relatos/(\d{1,19})$#',       'moderarRelato'],
         ['GET',   '#^/api/admin/indicadores$#',              'indicadores'],
+        ['GET',   '#^/api/admin/estoque$#',                  'estoqueAdmin'],
     ];
 
     private const CAMINHO_LOGIN = '/api/admin/login';
@@ -110,7 +112,7 @@ final class App
             [$status, $corpo] = $this->{$handler}(...$params);
             Resposta::json($status, $corpo, $cors);
         } catch (ErroHttp $e) {
-            Resposta::erro($e->status, $e->erro, $cors + $e->headers);
+            Resposta::erro($e->status, $e->erro, $cors + $e->headers, $e->extra);
         } catch (ConfigInvalida $e) {
             // Ex.: SESSION_SAVE_PATH inválido derruba só o painel. A mensagem diz a regra, nunca o valor.
             error_log('config_invalida: ' . $e->getMessage());
@@ -271,6 +273,15 @@ final class App
         return [200, ['status' => 'cancelada']];
     }
 
+    /** POST /api/reservas/status {"codigo":"482 913"} → 200 {"status":"ativa|retirada|cancelada|expirada"} ou 404 neutro */
+    private function statusReserva(): array
+    {
+        $this->protegerPost('status');
+        $corpo = $this->req->corpoJson();
+        self::somenteChaves($corpo, ['codigo']);
+        return [200, ['status' => (new Reservas($this->pdo(), $this->cfg))->status($corpo['codigo'] ?? null)]];
+    }
+
     /** POST /api/tentativas-sem-opcao {} ou {"necessidade":"kit"} → 201 */
     private function registrarSemOpcao(): array
     {
@@ -397,6 +408,12 @@ final class App
     }
 
     /** GET /api/admin/indicadores → 200 (agregados, com denominadores) */
+    /** GET /api/admin/estoque → 200 {"pontos": [{ponto_id, nome, saldo_fisico, reservas_ativas, kits_disponiveis}]} (só o próprio ponto para admin de ponto) */
+    private function estoqueAdmin(): array
+    {
+        return [200, ['pontos' => (new Estoque($this->pdo(), $this->cfg, $this->admin()))->listar()]];
+    }
+
     private function indicadores(): array
     {
         return [200, (new Indicadores($this->pdo()))->calcular($this->admin()['ponto_id'])];

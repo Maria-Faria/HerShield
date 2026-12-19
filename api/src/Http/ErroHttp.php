@@ -9,11 +9,15 @@ namespace HerShield\Http;
  */
 final class ErroHttp extends \RuntimeException
 {
-    /** @param array<string,string> $headers */
+    /**
+     * @param array<string,string> $headers
+     * @param array<string,int|string> $extra campos a mais no corpo (só valores agregados, nunca dado da usuária)
+     */
     public function __construct(
         public readonly int $status,
         public readonly string $erro,
         public readonly array $headers = [],
+        public readonly array $extra = [],
     ) {
         parent::__construct($erro, $status);
     }

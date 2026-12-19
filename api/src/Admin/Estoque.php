@@ -151,8 +151,10 @@ final class Estoque
                     $st = $pdo->prepare("SELECT COUNT(*) FROM reservas
                                           WHERE ponto_id = ? AND status = 'ativa' AND expira_em > NOW()");
                     $st->execute([$pontoId]);
-                    if ($saldo + $q < (int) $st->fetchColumn()) {
-                        throw new ErroHttp(409, 'abaixo_das_reservas');
+                    $ativas = (int) $st->fetchColumn();
+                    if ($saldo + $q < $ativas) {
+                        // O front usa os dois números para dizer "tire no máximo saldo − ativas".
+                        throw new ErroHttp(409, 'abaixo_das_reservas', [], ['saldo_fisico' => $saldo, 'reservas_ativas' => $ativas]);
                     }
                 }
                 $pdo->prepare('UPDATE estoque SET saldo_fisico = saldo_fisico + ?, versao = versao + 1 WHERE ponto_id = ?')
@@ -173,6 +175,31 @@ final class Estoque
     }
 
     /** Admin de um ponto só mexe nele. */
+    /**
+     * Estoque por ponto (v_estoque_disponivel: ativa = status 'ativa' e expira_em > NOW()).
+     * Admin geral: todos os pontos; admin de ponto: só o dele.
+     * @return list<array{ponto_id:string, nome:string, saldo_fisico:int, reservas_ativas:int, kits_disponiveis:int}>
+     */
+    public function listar(): array
+    {
+        $sql = 'SELECT v.ponto_id, p.nome, v.saldo_fisico, v.reservas_ativas, v.disponivel
+                  FROM v_estoque_disponivel v JOIN pontos_apoio p ON p.id = v.ponto_id';
+        $params = [];
+        if ($this->admin['ponto_id'] !== null) {
+            $sql .= ' WHERE v.ponto_id = ?';
+            $params[] = $this->admin['ponto_id'];
+        }
+        $st = $this->pdo->prepare($sql . ' ORDER BY v.ponto_id');
+        $st->execute($params);
+        return array_map(static fn ($l) => [
+            'ponto_id' => Pontos::idPublico((int) $l['ponto_id']),
+            'nome' => $l['nome'],
+            'saldo_fisico' => (int) $l['saldo_fisico'],
+            'reservas_ativas' => (int) $l['reservas_ativas'],
+            'kits_disponiveis' => (int) $l['disponivel'],
+        ], $st->fetchAll());
+    }
+
     public function exigirEscopo(int $pontoId): void
     {
         if ($this->admin['ponto_id'] !== null && $this->admin['ponto_id'] !== $pontoId) {

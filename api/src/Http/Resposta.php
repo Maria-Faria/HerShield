@@ -27,9 +27,9 @@ final class Resposta
         echo json_encode($corpo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
-    public static function erro(int $status, string $codigo, array $headers = []): void
+    public static function erro(int $status, string $codigo, array $headers = [], array $extra = []): void
     {
-        self::json($status, ['erro' => $codigo], $headers);
+        self::json($status, ['erro' => $codigo] + $extra, $headers);
     }
 
     private static function headersSeguranca(): void
