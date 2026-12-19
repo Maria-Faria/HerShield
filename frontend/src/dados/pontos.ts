@@ -1,9 +1,10 @@
 /**
  * Camada de dados dos pontos de apoio. As telas só usam os tipos e funções
- * deste arquivo (e o hook `usePontos`), nunca o catálogo direto. Quando a API
- * existir, troque a fonte por `GET /api/pontos` aqui, sem mexer nas telas:
+ * deste arquivo (e o hook `usePontos`), nunca o catálogo direto.
  *
- *   usarFontePontos(async () => mapearDaApi(await (await fetch('/api/pontos')).json()), null);
+ * Fonte (`VITE_FONTE_DADOS`, ver src/api/cliente.ts): `api` usa `GET /api/pontos`
+ * (sem parâmetros: a API devolve todos os pontos); `local` usa o catálogo
+ * público gerado no build, que fica como fallback da demonstração e dos testes.
  *
  * Nenhum dado de quem usa o app passa por aqui: a busca é filtrada no navegador
  * sobre a lista inteira (são 10 pontos), e o texto digitado nunca vai à rede.
@@ -11,6 +12,7 @@
 // Projeção pública do catálogo, gerada por scripts/gerar-catalogo-publico.mjs
 // (predev/prebuild/pretest/pretypecheck). Não importe o catalogo_hershield.json
 // aqui: ele levaria ao bundle descrições com termos explícitos (achado B1).
+import { fonteDados, getJson, postJson } from '../api/cliente';
 import { pontos_de_apoio, recursos_dos_banheiros } from '../data/catalogo-publico.json';
 
 /** Horário de um dia, "HH:MM" em America/Sao_Paulo. `null` no dia = fechado. */
@@ -65,6 +67,9 @@ export type PontoApoio = {
   nome: string;
   bairro: string;
   cidade: string;
+  /** Endereço fictício do catálogo v1.4; `null` se o ponto não tiver. Só o detalhe mostra (D19). */
+  rua: string | null;
+  numero: string | null;
   horario: HorarioSemana;
   /**
    * Kits que podem ser reservados agora. No JSON público é `kits`;
@@ -73,6 +78,12 @@ export type PontoApoio = {
    */
   kitsDisponiveis: number | null;
   banheiro: Banheiro;
+  /**
+   * Dica da API (`aceita_reserva`): mesma regra do POST /api/reservas, inclusive
+   * o teto por ponto. Ausente na fonte local, que calcula só com horário e kits.
+   * A API continua sendo a fonte de verdade na hora de reservar.
+   */
+  aceitaReserva?: boolean;
 };
 
 type PontoCatalogo = (typeof pontos_de_apoio)[number];
@@ -84,6 +95,8 @@ function doCatalogo(p: PontoCatalogo): PontoApoio {
     nome: p.nome,
     bairro: p.bairro,
     cidade: p.cidade,
+    rua: typeof p.rua === 'string' && p.rua ? p.rua : null,
+    numero: typeof p.numero === 'string' && p.numero ? p.numero : null,
     horario: p.horario_funcionamento as HorarioSemana,
     kitsDisponiveis: typeof kits === 'number' && kits >= 0 ? kits : null,
     banheiro: {
@@ -97,9 +110,105 @@ const PONTOS_DO_CATALOGO: readonly PontoApoio[] = pontos_de_apoio.map(doCatalogo
 
 type Fonte = () => Promise<readonly PontoApoio[]>;
 
-let fonte: Fonte = async () => PONTOS_DO_CATALOGO;
+// ------------------------------------------------------------------ API
+
+type RecursoApi = { id: string; nome: string; status: string };
+type PontoApi = {
+  id: string;
+  nome: string;
+  rua: string | null;
+  numero: string | null;
+  bairro: string;
+  cidade: string;
+  horario: HorarioSemana;
+  kits_disponiveis: number | null;
+  aceita_reserva: boolean;
+  possui_banheiro: boolean | null;
+  recursos: RecursoApi[] | null;
+};
+
+/** `status` da API → valor interno. Qualquer outro valor vira `null` (não informado), nunca disponível. */
+function valorDoStatus(status: string): ValorRecurso {
+  if (status === 'disponivel') return true;
+  if (status === 'indisponivel') return false;
+  return null;
+}
+
+const ehIntervalo = (v: unknown): v is Intervalo | null =>
+  v === null ||
+  (typeof v === 'object' && typeof (v as Intervalo).abre === 'string' && typeof (v as Intervalo).fecha === 'string');
+
+/** Converte a resposta de GET /api/pontos. Formato inesperado lança erro (a tela mostra "Tentar de novo"). */
+export function mapearDaApi(corpo: unknown): readonly PontoApoio[] {
+  const lista = (corpo as { pontos?: unknown } | null)?.pontos;
+  if (!Array.isArray(lista)) throw new Error('resposta_invalida');
+  return lista.map((bruto: PontoApi): PontoApoio => {
+    const h = bruto?.horario;
+    if (
+      typeof bruto?.id !== 'string' ||
+      typeof bruto.nome !== 'string' ||
+      typeof bruto.bairro !== 'string' ||
+      typeof bruto.cidade !== 'string' ||
+      !h ||
+      !ehIntervalo(h.segunda_a_sexta) ||
+      !ehIntervalo(h.sabado) ||
+      !ehIntervalo(h.domingo)
+    ) {
+      throw new Error('resposta_invalida');
+    }
+    const kits = bruto.kits_disponiveis;
+    const recursos = Array.isArray(bruto.recursos)
+      ? Object.fromEntries(bruto.recursos.map((r) => [r.id, valorDoStatus(r.status)]))
+      : null;
+    return {
+      id: bruto.id,
+      nome: bruto.nome,
+      bairro: bruto.bairro,
+      cidade: bruto.cidade,
+      rua: typeof bruto.rua === 'string' && bruto.rua ? bruto.rua : null,
+      numero: typeof bruto.numero === 'string' && bruto.numero ? bruto.numero : null,
+      horario: { segunda_a_sexta: h.segunda_a_sexta, sabado: h.sabado, domingo: h.domingo },
+      kitsDisponiveis: typeof kits === 'number' && kits >= 0 ? kits : null,
+      banheiro: { possui: typeof bruto.possui_banheiro === 'boolean' ? bruto.possui_banheiro : null, recursos },
+      aceitaReserva: bruto.aceita_reserva === true,
+    };
+  });
+}
+
+const fonteApi: Fonte = async () => mapearDaApi(await getJson<unknown>('/api/pontos'));
+const fonteLocal: Fonte = async () => PONTOS_DO_CATALOGO;
+
+const USA_API = fonteDados() === 'api';
+let fonte: Fonte = USA_API ? fonteApi : fonteLocal;
 /** Última lista carregada. Com o catálogo, já começa pronta (sem estado "carregando"). */
-let cache: readonly PontoApoio[] | null = PONTOS_DO_CATALOGO;
+let cache: readonly PontoApoio[] | null = USA_API ? null : PONTOS_DO_CATALOGO;
+
+/**
+ * Geração de cada lista vinda da API. Uma lista buscada DEPOIS de criar a
+ * reserva já traz o kit descontado pelo servidor (disponível = saldo − ativas);
+ * a tela só desconta de novo as listas mais antigas que a reserva (usePontos).
+ * Lista local (catálogo) não tem geração: nunca inclui reservas.
+ */
+const geracoes = new WeakMap<readonly PontoApoio[], number>();
+let geracaoAtual = 0;
+export const geracaoPontosAtual = () => geracaoAtual;
+export const geracaoDaLista = (lista: readonly PontoApoio[]): number | null => geracoes.get(lista) ?? null;
+
+/** Telas abertas que recarregam quando a lista fica velha (ex.: a API recusou uma reserva). */
+const ouvintes = new Set<() => void>();
+
+/** Avisa que a lista ficou velha: as telas abertas voltam a "carregando" e pedem de novo. */
+export function invalidarPontos() {
+  if (fonte === fonteLocal) return; // o catálogo local não muda
+  cache = null;
+  emAndamento = null;
+  ouvintes.forEach((f) => f());
+}
+
+export function aoInvalidarPontos(f: () => void): () => void {
+  ouvintes.add(f);
+  return () => ouvintes.delete(f);
+}
 
 /** Lista já carregada, se houver. Permite renderizar sem piscar "carregando". */
 export function pontosEmCache(): readonly PontoApoio[] | null {
@@ -113,9 +222,11 @@ let emAndamento: Promise<readonly PontoApoio[]> | null = null;
  * ao mesmo tempo dividem o mesmo pedido (um só GET quando houver API).
  */
 export function carregarPontos(): Promise<readonly PontoApoio[]> {
+  const daApi = fonte === fonteApi;
   emAndamento ??= fonte()
     .then((pontos) => {
       cache = pontos;
+      if (daApi) geracoes.set(pontos, ++geracaoAtual);
       return pontos;
     })
     .finally(() => {
@@ -136,10 +247,49 @@ export function usarFontePontos(nova: Fonte, inicial: readonly PontoApoio[] | nu
 
 /** Volta ao catálogo local (usado pelos testes). */
 export function usarCatalogo() {
-  usarFontePontos(async () => PONTOS_DO_CATALOGO, PONTOS_DO_CATALOGO);
+  usarFontePontos(fonteLocal, PONTOS_DO_CATALOGO);
+  semOpcao = semOpcaoLocal;
+}
+
+/** Usa a API (`GET /api/pontos`), começando em "carregando". Os testes chamam com fetch mockado. */
+export function usarApiPontos() {
+  usarFontePontos(fonteApi, null);
+  semOpcao = semOpcaoApi;
+}
+
+// ------------------------------------------------------------------ D16
+
+const semOpcaoLocal = async () => {};
+/** Corpo vazio: sem termo, bairro, filtro ou identificador de aparelho. */
+const semOpcaoApi = async () => {
+  await postJson('/api/tentativas-sem-opcao', {});
+};
+let semOpcao: () => Promise<void> = USA_API ? semOpcaoApi : semOpcaoLocal;
+
+/**
+ * D16: conta a barreira "nenhum ponto com kit". Só o número de tentativas:
+ * nada da busca vai junto. Falha de rede é ignorada (é só um indicador).
+ */
+export function registrarTentativaSemOpcao(): void {
+  semOpcao().catch(() => {});
 }
 
 /** Bairros distintos, em ordem alfabética, vindos dos dados (não fixos no código). */
 export function bairrosDe(pontos: readonly PontoApoio[]): string[] {
   return [...new Set(pontos.map((p) => p.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+/**
+ * Endereço do detalhe do ponto (D19, alterada pela usuária em 18/12): rua e
+ * número fictícios do catálogo v1.4, depois bairro e cidade, numa linha como no
+ * layout ("Rua das Violetas, 120, Centro, Porto Lilás"). Sem rua, fica
+ * "{bairro}, {cidade}". Os cartões da lista continuam só com o bairro (D11).
+ */
+export function enderecoCompleto(p: Pick<PontoApoio, 'rua' | 'numero' | 'bairro' | 'cidade'>): string {
+  const rua = p.rua ? (p.numero ? `${p.rua}, ${p.numero}` : p.rua) : null;
+  return [rua, p.bairro, p.cidade].filter(Boolean).join(', ');
+}
+
+export function comBanheiro(pontos: readonly PontoApoio[]): PontoApoio[] {
+  return pontos.filter((p) => p.banheiro.possui === true);
 }

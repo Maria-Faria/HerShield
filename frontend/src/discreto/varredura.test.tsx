@@ -7,7 +7,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { pontosEmCache } from '../dados/pontos';
-import { CHAVE_SESSAO_PONTO } from '../ponto/contexto';
 import { ROTAS } from '../rotas';
 import { renderApp } from '../test/renderApp';
 import { termos } from './termos';
@@ -78,12 +77,25 @@ describe('Modo discreto: varredura de todas as telas', () => {
     },
   );
 
+  // Páginas novas da usuária (18/12): detalhe do banheiro de cada ponto e /banheiros com busca.
+  it.each(ids)('/banheiros/%s não tem termo explícito', async (id) => {
+    renderApp(`/banheiros/${id}`, { discreto: true });
+    await waitFor(() => expect(h1()).toBeInTheDocument());
+    expect(termosExplicitos()).toEqual([]);
+  });
+
+  it('/cuidados no modo normal ainda mostra os títulos originais (só o discreto troca)', async () => {
+    renderApp(ROTAS.cuidados);
+    await waitFor(() => expect(h1()).toBeInTheDocument());
+    expect(screen.getByText(termos['artigo.como-usar'].normal)).toBeInTheDocument();
+    for (const a of document.querySelectorAll('a[href^="/cuidados/"]')) expect(a.getAttribute('href')).not.toMatch(EXPLICITO);
+  });
+
   it('/reserva com reserva ativa (código oculto e depois mostrado) não tem termo explícito', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
-    window.sessionStorage.setItem(CHAVE_SESSAO_PONTO, '01');
-    const { user } = renderApp('/', { discreto: true });
-    await user.click(screen.getByRole('link', { name: termos['menu.absorvente'].discreto }));
+    const { user } = renderApp('/pontos/01', { discreto: true });
+    await user.click(screen.getByRole('button', { name: 'Reservar 1 kit' }));
     await waitFor(() => expect(h1()).toHaveTextContent(termos['reserva.confirmada'].discreto));
     expect(termosExplicitos()).toEqual([]);
     await user.click(screen.getByRole('button', { name: 'Mostrar código' }));
@@ -95,9 +107,8 @@ describe('Modo discreto: varredura de todas as telas', () => {
   it('a troca acontece sem recarregar: o mesmo nó do <h1> da reserva muda de texto', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
-    window.sessionStorage.setItem(CHAVE_SESSAO_PONTO, '01');
-    const { user } = renderApp('/');
-    await user.click(screen.getByRole('link', { name: termos['menu.absorvente'].normal }));
+    const { user } = renderApp('/pontos/01');
+    await user.click(screen.getByRole('button', { name: 'Reservar 1 kit' }));
     await waitFor(() => expect(h1()).toHaveTextContent(termos['reserva.confirmada'].normal));
     const no = h1();
     await user.click(screen.getByRole('button', { name: 'Modo discreto' }));

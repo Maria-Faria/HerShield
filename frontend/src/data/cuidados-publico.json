@@ -1,0 +1,492 @@
+[
+  {
+    "id": "01",
+    "descricao": "Como colocar, ajustar e retirar o absorvente externo.",
+    "orientacoes_praticas": [
+      "Lave as mãos e abra a embalagem. Retire a fita que cobre a parte adesiva.",
+      "Cole a parte adesiva no centro do forro da calcinha. A superfície macia fica em contato com o corpo. Se houver abas, dobre-as por baixo do tecido e fixe-as.",
+      "Vista a calcinha e confira se o absorvente está alinhado e sem dobras. Para retirar, solte as abas, descole devagar, descarte e lave as mãos."
+    ],
+    "dicas_adicionais": [
+      "Se houver vazamento sempre do mesmo lado, observe a posição e experimente outro comprimento."
+    ],
+    "alertas": [
+      "Se a pele arder ou coçar, troque de produto. Procure a UBS se a irritação persistir."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "Periods",
+        "url": "https://www.nhs.uk/conditions/periods/"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+        "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+      },
+      {
+        "instituicao": "Healthdirect Australia",
+        "titulo": "Menstruation (periods)",
+        "url": "https://www.healthdirect.gov.au/conditions/female-health/menstruation"
+      }
+    ],
+    "discreto": {
+      "descricao": "Como colocar, ajustar e retirar o produto externo.",
+      "orientacoes_praticas": [
+        "Lave as mãos e abra a embalagem. Retire a fita que cobre a parte adesiva.",
+        "Cole a parte adesiva no centro do forro da calcinha. A superfície macia fica em contato com o corpo. Se houver abas, dobre-as por baixo do tecido e fixe-as.",
+        "Vista a calcinha e confira se o produto está alinhado e sem dobras. Para retirar, solte as abas, descole devagar, descarte e lave as mãos."
+      ],
+      "dicas_adicionais": [
+        "Se houver vazamento sempre do mesmo lado, observe a posição e experimente outro comprimento."
+      ],
+      "alertas": [
+        "Se a pele arder ou coçar, troque de produto. Procure a UBS se a irritação persistir."
+      ]
+    }
+  },
+  {
+    "id": "02",
+    "descricao": "Descarte adequado, higiene e cuidados ambientais.",
+    "orientacoes_praticas": [
+      "Depois de lavar as mãos, enrole o absorvente usado com a parte suja para dentro. Embrulhe o produto descartável na própria embalagem ou em papel.",
+      "Coloque absorventes externos, internos e aplicadores usados na lixeira de resíduos comuns. Lave as mãos ao terminar.",
+      "Se não houver lixeira, guarde o descarte em um saquinho fechado até encontrar uma. Separe os reutilizáveis usados para lavar conforme as instruções."
+    ],
+    "dicas_adicionais": [
+      "Leve um saco extra na bolsa para evitar contato com produtos limpos."
+    ],
+    "alertas": [
+      "Não jogue absorventes ou aplicadores no vaso sanitário. Eles podem entupir a tubulação."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "FDA",
+        "titulo": "The Facts on Tampons and Tampon Safety",
+        "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+        "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+      }
+    ],
+    "discreto": {
+      "descricao": "Descarte adequado, higiene e cuidados ambientais.",
+      "orientacoes_praticas": [
+        "Depois de lavar as mãos, enrole o produto usado com a parte suja para dentro. Embrulhe o produto descartável na própria embalagem ou em papel.",
+        "Coloque produtos externos, internos e aplicadores usados na lixeira de resíduos comuns. Lave as mãos ao terminar.",
+        "Se não houver lixeira, guarde o descarte em um saquinho fechado até encontrar uma. Separe os reutilizáveis usados para lavar conforme as instruções."
+      ],
+      "dicas_adicionais": [
+        "Leve um saco extra na bolsa para evitar contato com produtos limpos."
+      ],
+      "alertas": [
+        "Não jogue produtos ou aplicadores no vaso sanitário. Eles podem entupir a tubulação."
+      ]
+    }
+  },
+  {
+    "id": "03",
+    "descricao": "Higienização da região íntima, produtos adequados e cuidados diários.",
+    "orientacoes_praticas": [
+      "Lave as mãos antes e depois de trocar o produto menstrual.",
+      "Durante o banho, lave suavemente a vulva, a parte externa da região íntima, com água. A vagina é o canal interno e não precisa de lavagem por dentro.",
+      "Seque sem esfregar. Após usar o banheiro, limpe da frente para trás e troque a roupa íntima se estiver úmida."
+    ],
+    "dicas_adicionais": [
+      "Prefira produtos sem perfume. É possível tomar banho normalmente durante a menstruação."
+    ],
+    "alertas": [
+      "Evite duchas e desodorantes íntimos. Se notar odor diferente persistente, corrimento incomum, dor ou ardência, procure avaliação."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+        "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+      },
+      {
+        "instituicao": "Healthdirect Australia",
+        "titulo": "Menstruation (periods)",
+        "url": "https://www.healthdirect.gov.au/conditions/female-health/menstruation"
+      }
+    ],
+    "discreto": {
+      "descricao": "Higienização da região íntima, produtos adequados e cuidados diários.",
+      "orientacoes_praticas": [
+        "Lave as mãos antes e depois de trocar o produto.",
+        "Durante o banho, lave suavemente a vulva, a parte externa da região íntima, com água. A vagina é o canal interno e não precisa de lavagem por dentro.",
+        "Seque sem esfregar. Após usar o banheiro, limpe da frente para trás e troque a roupa íntima se estiver úmida."
+      ],
+      "dicas_adicionais": [
+        "Prefira produtos sem perfume. É possível tomar banho normalmente nesses dias."
+      ],
+      "alertas": [
+        "Evite duchas e desodorantes íntimos. Se notar odor diferente persistente, corrimento incomum, dor ou ardência, procure avaliação."
+      ]
+    }
+  },
+  {
+    "id": "04",
+    "descricao": "Absorventes externos, internos e reutilizáveis, coletores, discos e calcinhas menstruais.",
+    "orientacoes_praticas": [
+      "Para uso externo, o absorvente descartável adere à calcinha. O de pano é lavável. A calcinha menstrual tem uma camada absorvente integrada.",
+      "O absorvente interno fica na vagina e absorve o sangue. É de uso único. Escolha a menor absorção suficiente para seu fluxo.",
+      "Coletores e discos recolhem o sangue dentro da vagina. Confira se o modelo é descartável ou reutilizável e siga as instruções de colocação, retirada e limpeza."
+    ],
+    "dicas_adicionais": [
+      "Considere custo, conforto, acesso à água e privacidade para a troca. Você pode preferir produtos diferentes em dias diferentes."
+    ],
+    "alertas": [
+      "Não force a inserção. Se não conseguir retirar um produto interno, procure atendimento no mesmo dia."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "FDA",
+        "titulo": "The Facts on Tampons and Tampon Safety",
+        "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "Periods",
+        "url": "https://www.nhs.uk/conditions/periods/"
+      },
+      {
+        "instituicao": "FDA",
+        "titulo": "Menstrual Cups",
+        "url": "https://www.fda.gov/medical-devices/menstrual-product-options-facts-and-safe-use/menstrual-cups"
+      }
+    ],
+    "discreto": {
+      "descricao": "Produtos externos, internos e reutilizáveis, coletores, discos e calcinhas próprias para esses dias.",
+      "orientacoes_praticas": [
+        "Para uso externo, o produto descartável adere à calcinha. O de pano é lavável. A calcinha própria para esses dias tem uma camada integrada que absorve.",
+        "O produto interno fica na vagina e absorve o sangue. É de uso único. Escolha a menor absorção suficiente para seu volume.",
+        "Coletores e discos recolhem o sangue dentro da vagina. Confira se o modelo é descartável ou reutilizável e siga as instruções de colocação, retirada e limpeza."
+      ],
+      "dicas_adicionais": [
+        "Considere custo, conforto, acesso à água e privacidade para a troca. Você pode preferir produtos diferentes em dias diferentes."
+      ],
+      "alertas": [
+        "Não force a inserção. Se não conseguir retirar um produto interno, procure atendimento no mesmo dia."
+      ]
+    }
+  },
+  {
+    "id": "05",
+    "descricao": "Imprevistos, vazamentos, falta de absorventes e preparo de um kit de emergência.",
+    "orientacoes_praticas": [
+      "Antes de sair, separe absorventes suficientes para as trocas, uma calcinha limpa, papel e sacos para descarte e roupa usada.",
+      "Se a menstruação começar de surpresa, procure um banheiro e peça um absorvente a alguém de confiança ou na recepção de um serviço próximo.",
+      "Se houver vazamento, troque o produto e a roupa úmida assim que puder. Guarde a peça usada separadamente e lave as mãos."
+    ],
+    "dicas_adicionais": [
+      "No HerShield, confira água, tranca e acessibilidade. Na demonstração, os locais e estoques são fictícios. Confirme a disponibilidade com o serviço real."
+    ],
+    "alertas": [
+      "Se o sangramento vier com sensação de desmaio, peça ajuda imediatamente. Não saia sozinha para procurar outro ponto."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+        "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+      },
+      {
+        "instituicao": "MedlinePlus (NIH)",
+        "titulo": "Vaginal or uterine bleeding",
+        "url": "https://medlineplus.gov/ency/article/007496.htm"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "SAMU 192",
+        "url": "https://www.gov.br/saude/pt-br/composicao/saes/samu-192/samu-192/"
+      }
+    ],
+    "discreto": {
+      "descricao": "Imprevistos, vazamentos, falta de produtos e preparo de um kit de emergência.",
+      "orientacoes_praticas": [
+        "Antes de sair, separe produtos suficientes para as trocas, uma calcinha limpa, papel e sacos para descarte e roupa usada.",
+        "Se esses dias começarem de surpresa, procure um banheiro e peça um produto a alguém de confiança ou na recepção de um serviço próximo.",
+        "Se houver vazamento, troque o produto e a roupa úmida assim que puder. Guarde a peça usada separadamente e lave as mãos."
+      ],
+      "dicas_adicionais": [
+        "No HerShield, confira água, tranca e acessibilidade. Na demonstração, os locais e estoques são fictícios. Confirme a disponibilidade com o serviço real."
+      ],
+      "alertas": [
+        "Se a perda de sangue vier com sensação de desmaio, peça ajuda imediatamente. Não saia sozinha para procurar outro ponto."
+      ]
+    }
+  },
+  {
+    "id": "06",
+    "descricao": "Frequência de troca conforme o fluxo e o tipo de produto.",
+    "orientacoes_praticas": [
+      "Troque o absorvente externo a cada poucas horas. Como referência, programe a troca em cerca de 6 horas ou antes se ficar úmido, cheio ou desconfortável.",
+      "Troque o absorvente interno a cada 4 a 8 horas. Nunca ultrapasse 8 horas com o mesmo produto. Se for dormir por mais tempo, use uma opção externa.",
+      "Para calcinha menstrual, disco ou coletor, respeite o limite do fabricante. Troque ou esvazie antes se atingir a capacidade."
+    ],
+    "dicas_adicionais": [
+      "Um lembrete discreto ajuda nos dias corridos. Lave as mãos antes e depois da troca."
+    ],
+    "alertas": [
+      "Febre súbita, vômitos, diarreia, tontura ou manchas na pele durante ou logo após o uso de absorvente interno podem indicar choque tóxico. Retire-o se ainda estiver usando e procure emergência imediatamente."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "FDA",
+        "titulo": "The Facts on Tampons and Tampon Safety",
+        "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+        "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+      },
+      {
+        "instituicao": "FDA",
+        "titulo": "Menstrual Cups",
+        "url": "https://www.fda.gov/medical-devices/menstrual-product-options-facts-and-safe-use/menstrual-cups"
+      }
+    ],
+    "discreto": {
+      "descricao": "Frequência de troca conforme o volume e o tipo de produto.",
+      "orientacoes_praticas": [
+        "Troque o produto externo a cada poucas horas. Como referência, programe a troca em cerca de 6 horas ou antes se ficar úmido, cheio ou desconfortável.",
+        "Troque o produto interno a cada 4 a 8 horas. Nunca ultrapasse 8 horas com o mesmo produto. Se for dormir por mais tempo, use uma opção externa.",
+        "Para calcinha própria para esses dias, disco ou coletor, respeite o limite do fabricante. Troque ou esvazie antes se atingir a capacidade."
+      ],
+      "dicas_adicionais": [
+        "Um lembrete discreto ajuda nos dias corridos. Lave as mãos antes e depois da troca."
+      ],
+      "alertas": [
+        "Febre súbita, vômitos, diarreia, tontura ou manchas na pele durante ou logo após o uso de produto interno podem indicar choque tóxico. Retire-o se ainda estiver usando e procure emergência imediatamente."
+      ]
+    }
+  },
+  {
+    "id": "07",
+    "descricao": "Roupas e tecidos que proporcionam conforto.",
+    "orientacoes_praticas": [
+      "Escolha roupas que permitam sentar, caminhar e se movimentar sem atrito. Não há cor obrigatória.",
+      "Prefira roupa íntima respirável, como algodão, com ajuste que mantenha o absorvente no lugar sem apertar.",
+      "Se estiver inchada, experimente um cós flexível. Troque peças molhadas ou suadas por peças secas."
+    ],
+    "dicas_adicionais": [
+      "Uma troca de roupa íntima na bolsa pode facilitar o dia fora de casa."
+    ],
+    "alertas": [
+      "Se a roupa estiver causando assaduras, reduza o atrito. Procure avaliação se aparecerem feridas ou a irritação não melhorar."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+        "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+      }
+    ],
+    "discreto": {
+      "descricao": "Roupas e tecidos que proporcionam conforto.",
+      "orientacoes_praticas": [
+        "Escolha roupas que permitam sentar, caminhar e se movimentar sem atrito. Não há cor obrigatória.",
+        "Prefira roupa íntima respirável, como algodão, com ajuste que mantenha o produto no lugar sem apertar.",
+        "Se estiver inchada, experimente um cós flexível. Troque peças molhadas ou suadas por peças secas."
+      ],
+      "dicas_adicionais": [
+        "Uma troca de roupa íntima na bolsa pode facilitar o dia fora de casa."
+      ],
+      "alertas": [
+        "Se a roupa estiver causando assaduras, reduza o atrito. Procure avaliação se aparecerem feridas ou a irritação não melhorar."
+      ]
+    }
+  },
+  {
+    "id": "08",
+    "descricao": "Hábitos que causam desconforto, práticas inadequadas de higiene e mitos menstruais.",
+    "orientacoes_praticas": [
+      "Evite manter o produto saturado em contato com a pele. Troque-o mesmo em dias de fluxo leve.",
+      "Não reutilize produtos descartáveis nem faça duchas vaginais. Evite produtos perfumados na vulva.",
+      "Não é necessário suspender o banho ou toda atividade física. Se estiver confortável, caminhe ou faça alongamentos leves."
+    ],
+    "dicas_adicionais": [
+      "Adapte sua rotina ao que você sente. Se um exercício aumentar a dor, pare e descanse."
+    ],
+    "alertas": [
+      "Não ignore dor intensa ou pior que a habitual, especialmente se não melhorar com as medidas habituais. Procure atendimento no mesmo dia."
+    ],
+    "fontes": [
+      {
+        "instituicao": "CDC",
+        "titulo": "Healthy Habits: Menstrual Hygiene",
+        "url": "https://www.cdc.gov/hygiene/about/menstrual-hygiene.html"
+      },
+      {
+        "instituicao": "FDA",
+        "titulo": "The Facts on Tampons and Tampon Safety",
+        "url": "https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "Period pain",
+        "url": "https://www.nhs.uk/conditions/period-pain/"
+      },
+      {
+        "instituicao": "Ministério da Saúde do Brasil",
+        "titulo": "Programa Dignidade Menstrual – Um ciclo de respeito",
+        "url": "https://www.gov.br/saude/pt-br/composicao/sectics/publicacoes/cartilha-programa-dignidade-menstrual-um-ciclo-de-respeito#page=18"
+      }
+    ],
+    "discreto": {
+      "descricao": "Hábitos que causam desconforto, práticas inadequadas de higiene e mitos sobre esses dias.",
+      "orientacoes_praticas": [
+        "Evite manter o produto saturado em contato com a pele. Troque-o mesmo em dias de volume leve.",
+        "Não reutilize produtos descartáveis nem faça duchas vaginais. Evite produtos perfumados na vulva.",
+        "Não é necessário suspender o banho ou toda atividade física. Se estiver confortável, caminhe ou faça alongamentos leves."
+      ],
+      "dicas_adicionais": [
+        "Adapte sua rotina ao que você sente. Se um exercício aumentar a dor, pare e descanse."
+      ],
+      "alertas": [
+        "Não ignore dor intensa ou pior que a habitual, especialmente se não melhorar com as medidas habituais. Procure atendimento no mesmo dia."
+      ]
+    }
+  },
+  {
+    "id": "09",
+    "descricao": "Hidratação, alimentação equilibrada e conforto durante a menstruação.",
+    "orientacoes_praticas": [
+      "Beba água ao longo do dia e mantenha refeições regulares. Se sentir o abdômen cheio, experimente porções menores com mais frequência.",
+      "Varie os alimentos. Feijão, lentilha, verduras verde-escuras e carnes são fontes de ferro que podem fazer parte das refeições.",
+      "Se perceber que bebidas gaseificadas pioram o inchaço, reduza o consumo e observe a diferença."
+    ],
+    "dicas_adicionais": [
+      "Uma opção simples é combinar arroz, feijão, verduras e uma fruta. Registre o que funciona para você, sem excluir grupos inteiros de alimentos por conta própria."
+    ],
+    "alertas": [
+      "Fluxo intenso com cansaço ou palidez merece avaliação. A alimentação sozinha pode não corrigir anemia. Não inicie suplemento de ferro sem orientação."
+    ],
+    "fontes": [
+      {
+        "instituicao": "NHS",
+        "titulo": "Iron deficiency anaemia",
+        "url": "https://www.nhs.uk/conditions/iron-deficiency-anaemia/"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "PMS (premenstrual syndrome)",
+        "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "Bloating",
+        "url": "https://www.nhs.uk/conditions/bloating/"
+      }
+    ],
+    "discreto": {
+      "descricao": "Hidratação, alimentação equilibrada e conforto nesses dias.",
+      "orientacoes_praticas": [
+        "Beba água ao longo do dia e mantenha refeições regulares. Se sentir o abdômen cheio, experimente porções menores com mais frequência.",
+        "Varie os alimentos. Feijão, lentilha, verduras verde-escuras e carnes são fontes de ferro que podem fazer parte das refeições.",
+        "Se perceber que bebidas gaseificadas pioram o inchaço, reduza o consumo e observe a diferença."
+      ],
+      "dicas_adicionais": [
+        "Uma opção simples é combinar arroz, feijão, verduras e uma fruta. Registre o que funciona para você, sem excluir grupos inteiros de alimentos por conta própria."
+      ],
+      "alertas": [
+        "Perda de sangue intensa com cansaço ou palidez merece avaliação. A alimentação sozinha pode não corrigir anemia. Não inicie suplemento de ferro sem orientação."
+      ]
+    }
+  },
+  {
+    "id": "10",
+    "descricao": "Registro de datas, duração, intensidade do fluxo, sintomas e sangramentos de escape.",
+    "orientacoes_praticas": [
+      "Marque o primeiro dia da menstruação como dia 1. Conte até o dia anterior à próxima menstruação. Se ela começar dia 2 e a seguinte dia 30 do mesmo mês, o ciclo durou 28 dias.",
+      "Anote o último dia do sangramento, o fluxo diário, a frequência das trocas, a dor e o impacto nas atividades.",
+      "Registre manchas fora da menstruação separadamente, com data, quantidade e sintomas. Se não souber se foi escape, anote essa dúvida."
+    ],
+    "dicas_adicionais": [
+      "Use papel ou um registro privado e compare vários ciclos. Leve as anotações à consulta. A previsão da próxima data é uma estimativa."
+    ],
+    "alertas": [
+      "Procure avaliação para sangramento entre menstruações ou após relação. Atraso com sangramento diferente e dor abdominal exige avaliação urgente, mesmo sem teste positivo."
+    ],
+    "fontes": [
+      {
+        "instituicao": "NHS",
+        "titulo": "Periods",
+        "url": "https://www.nhs.uk/conditions/periods/"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "Vaginal bleeding between periods or after sex",
+        "url": "https://www.nhs.uk/conditions/vaginal-bleeding-between-periods-or-after-sex/"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "Irregular periods",
+        "url": "https://www.nhs.uk/conditions/irregular-periods/"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "PMS (premenstrual syndrome)",
+        "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/"
+      },
+      {
+        "instituicao": "NHS",
+        "titulo": "Ectopic pregnancy – Symptoms",
+        "url": "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/"
+      }
+    ],
+    "discreto": {
+      "descricao": "Registro de datas, duração, volume, sintomas e escapes.",
+      "orientacoes_praticas": [
+        "Marque o primeiro dia do período como dia 1. Conte até o dia anterior ao próximo período. Se ele começar dia 2 e o seguinte dia 30 do mesmo mês, o ciclo durou 28 dias.",
+        "Anote o último dia do período, o volume diário, a frequência das trocas, a dor e o impacto nas atividades.",
+        "Registre manchas fora do período separadamente, com data, quantidade e sintomas. Se não souber se foi escape, anote essa dúvida."
+      ],
+      "dicas_adicionais": [
+        "Use papel ou um registro privado e compare vários ciclos. Leve as anotações à consulta. A previsão da próxima data é uma estimativa."
+      ],
+      "alertas": [
+        "Procure avaliação para perda de sangue entre um período e outro ou após relação. Atraso com perda de sangue diferente e dor abdominal exige avaliação urgente, mesmo sem teste positivo."
+      ]
+    }
+  }
+]

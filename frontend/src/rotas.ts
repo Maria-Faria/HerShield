@@ -1,7 +1,3 @@
-/**
- * Rotas públicas. Ficam visíveis na barra de endereço, então são neutras
- * e iguais nos dois modos. Nunca use termo explícito (ex.: /absorvente).
- */
 export const ROTAS = {
   inicio: '/',
   kits: '/kits',
@@ -12,6 +8,9 @@ export const ROTAS = {
   pontos: '/pontos',
   /** Tela de reserva (pendência P3). Nunca leva o código na URL. */
   reserva: '/reserva',
+  detalhesBanheiro: '/banheiros/:id',
+  artigo: '/cuidados/:id',
+  sintoma: '/saude/:id',
 } as const;
 
 /**
@@ -19,6 +18,9 @@ export const ROTAS = {
  * O id do catálogo é neutro.
  */
 export const rotaPonto = (id: string) => `${ROTAS.pontos}/${encodeURIComponent(id)}`;
+export function rotaBanheiro(id: string) {
+  return `/banheiros/${encodeURIComponent(id)}`;
+}
 
 /**
  * De onde a pessoa chegou ao detalhe do ponto (detalhe-ponto.md 1.2). Vai no
@@ -36,4 +38,12 @@ export function destinoVoltarPonto(state: unknown): string {
   if (origem === 'inicio') return ROTAS.inicio;
   if (origem === 'pontos') return ROTAS.pontos;
   return ROTAS.kits;
+}
+
+export function rotaArtigo(id: string): string {
+  return `/cuidados/${encodeURIComponent(id)}`;
+}
+
+export function rotaSintoma(id: string): string {
+  return `/saude/${encodeURIComponent(id)}`;
 }

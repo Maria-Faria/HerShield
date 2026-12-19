@@ -1,5 +1,5 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { termos } from '../discreto/termos';
 import { renderApp } from '../test/renderApp';
 
@@ -40,13 +40,13 @@ function classesEmRepouso(el: Element) {
 }
 
 describe('Home', () => {
-  it('mostra título, 5 itens na ordem e o botão de ponto de apoio', () => {
+  it('mostra título e 5 itens na ordem, sem o botão de ponto de apoio (removido em 18/12)', () => {
     renderApp('/');
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Como podemos ajudar?' })).toBeInTheDocument();
     expect(rotulosDoMenu()).toEqual(CHAVES_MENU.map((c) => termos[c].normal));
-    expect(screen.getByRole('link', { name: 'Escolher ponto de apoio' })).toHaveAttribute('href', '/pontos');
+    expect(screen.queryByRole('link', { name: /ponto de apoio/ })).toBeNull();
     expect(document.title).toBe('Início · HerShield');
   });
 
@@ -85,8 +85,6 @@ describe('Home', () => {
     }
     // Sem recarregar: o mesmo nó do título continua montado.
     expect(screen.getByRole('heading', { level: 1 })).toBe(titulo);
-    // Textos neutros não mudam.
-    expect(screen.getByRole('link', { name: 'Escolher ponto de apoio' })).toBeInTheDocument();
     expect(document.title).toBe('Início · HerShield');
 
     // Volta ao modo normal
@@ -183,14 +181,13 @@ describe('Home', () => {
     expect(document.querySelector('[data-icone="absorvente"]')).toBeNull();
   });
 
-  it('percorre os 9 elementos com Tab na ordem da especificação', async () => {
+  it('percorre os 8 elementos com Tab na ordem da especificação e termina no último item', async () => {
     const { user } = renderApp('/');
     const esperado = [
       screen.getByRole('link', { name: 'Pular para o conteúdo' }),
       screen.getByRole('link', { name: 'HerShield, página inicial' }),
       screen.getByRole('button', { name: 'Modo discreto' }),
       ...CHAVES_MENU.map((c) => screen.getByRole('link', { name: termos[c].normal })),
-      screen.getByRole('link', { name: 'Escolher ponto de apoio' }),
     ];
 
     for (const el of esperado) {
@@ -210,5 +207,67 @@ describe('Home', () => {
     await user.click(screen.getByRole('link', { name: 'Voltar' }));
     expect(rotulosDoMenu()).toEqual(CHAVES_MENU.map((c) => termos[c].discreto));
     expect(screen.getByRole('button', { name: 'Modo normal' })).toBeInTheDocument();
+  });
+});
+
+describe('Home: atalho "Ver minha reserva" (pedido da usuária, 18/12)', () => {
+  const atalho = () => screen.queryByRole('link', { name: 'Ver minha reserva' });
+
+  it('sem reserva aberta não aparece', () => {
+    renderApp('/');
+    expect(atalho()).toBeNull();
+  });
+
+  it('com reserva aberta aparece logo abaixo do título, leva a /reserva, sem o código; some ao cancelar', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
+    const { user, localizacao } = renderApp('/pontos/01');
+    await user.click(screen.getByRole('button', { name: 'Reservar 1 kit' }));
+    const codigo = (await screen.findByRole('heading', { level: 2, name: 'Código de retirada' })) && document.getElementById('codigo-retirada')!.textContent!.replace(/\D/g, '');
+    await user.click(screen.getByRole('link', { name: 'HerShield, página inicial' }));
+
+    const link = atalho()!;
+    expect(link).toHaveAttribute('href', '/reserva');
+    expect(link.textContent).not.toMatch(/\d/);
+    expect(document.body.innerHTML).not.toContain(codigo);
+
+    // Ordem do Tab: botão do modo (último do cabeçalho), atalho, depois os 5 itens do menu.
+    act(() => screen.getByRole('button', { name: 'Modo discreto' }).focus());
+    await user.tab();
+    expect(link).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('link', { name: termos['menu.absorvente'].normal })).toHaveFocus();
+
+    await user.click(link);
+    expect(localizacao().pathname).toBe('/reserva');
+    await user.click(screen.getByRole('button', { name: 'Cancelar reserva' }));
+    await user.click(screen.getByRole('button', { name: 'Sim, cancelar' }));
+    await user.click(screen.getByRole('link', { name: 'HerShield, página inicial' }));
+    expect(atalho()).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('some quando a reserva expira', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
+    const { user } = renderApp('/pontos/01');
+    await user.click(screen.getByRole('button', { name: 'Reservar 1 kit' }));
+    await screen.findByRole('heading', { level: 2, name: 'Código de retirada' });
+    vi.setSystemTime(new Date('2026-12-17T10:31:00-03:00'));
+    await user.click(screen.getByRole('link', { name: 'HerShield, página inicial' }));
+    expect(atalho()).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('modo discreto: mesmo texto, sem termo explícito', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
+    const { user } = renderApp('/pontos/01', { discreto: true });
+    await user.click(screen.getByRole('button', { name: 'Reservar 1 kit' }));
+    await screen.findByRole('heading', { level: 2, name: 'Código de retirada' });
+    await user.click(screen.getByRole('link', { name: 'HerShield, página inicial' }));
+    expect(atalho()).toHaveTextContent(termos['inicio.minha-reserva'].discreto);
+    expect(termos['inicio.minha-reserva'].discreto).not.toMatch(/absorvente|menstrua/i);
+    vi.useRealTimers();
   });
 });

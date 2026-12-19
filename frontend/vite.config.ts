@@ -11,6 +11,11 @@ export default defineConfig(({ mode }) => ({
     host: 'localhost',
     port: 5173,
     strictPort: true,
+    // API PHP local (php -S 127.0.0.1:8000). 127.0.0.1 e não localhost: o php -S
+    // escuta só em IPv4 e, no Windows, localhost resolve primeiro para ::1.
+    // Sem changeOrigin: o Host continua localhost:5173, que bate com o Origin
+    // do navegador, e a API aceita os POST como mesma origem.
+    proxy: { '/api': { target: 'http://127.0.0.1:8000' } },
   },
   // Nos testes, ícones ficam como URL de arquivo (e não data URL), para os
   // testes do modo discreto verificarem qual ícone está na tela (absorvente x caixa).

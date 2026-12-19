@@ -3,7 +3,7 @@
  * Tudo no navegador, sobre a lista inteira: o texto digitado não sai daqui.
  */
 import type { PontoApoio } from '../../dados/pontos';
-import { D13_MOTIVO, D14_NIVEL } from './decisoes';
+import { D14_NIVEL } from './decisoes';
 import { situacaoHorario, type SituacaoHorario } from './horario';
 
 /** Sem acento, sem maiúsculas e com espaços simples. */
@@ -16,8 +16,7 @@ export const temKits = (p: PontoApoio) => p.kitsDisponiveis !== null && p.kitsDi
 export type ItemResultado = {
   ponto: PontoApoio;
   horario: SituacaoHorario;
-  /** Linha "por que aparece" (D13); `null` quando o horário já explica. */
-  motivo: string | null;
+  /** Proximidade simulada (D14): só ordena, não aparece na tela (D13 removida em 18/12). */
   nivel: number;
 };
 
@@ -32,13 +31,7 @@ function nivelDaBusca(p: PontoApoio, termo: string): Nivel | null {
 
 function item(ponto: PontoApoio, agora: Date, nivel: Nivel | null): ItemResultado {
   const horario = situacaoHorario(ponto.horario, agora);
-  const motivo =
-    nivel !== null
-      ? D13_MOTIVO[nivel]
-      : horario.aberto && temKits(ponto)
-        ? D13_MOTIVO.semBuscaAbertoComKits
-        : null;
-  return { ponto, horario, motivo, nivel: nivel === null ? 0 : D14_NIVEL[nivel] };
+  return { ponto, horario, nivel: nivel === null ? 0 : D14_NIVEL[nivel] };
 }
 
 /** D14: proximidade simulada, aberto antes de fechado, mais kits, nome. */

@@ -18,13 +18,14 @@ const formatoSP = new Intl.DateTimeFormat('en-US', {
   weekday: 'short',
   hour: '2-digit',
   minute: '2-digit',
+  second: '2-digit',
   hourCycle: 'h23',
 });
 
 /** Dia da semana e minutos desde a meia-noite em São Paulo. */
-export function relogioSP(agora: Date): { dia: DiaSemana; minutos: number } {
+export function relogioSP(agora: Date): { dia: DiaSemana; minutos: number; segundos: number } {
   const partes = Object.fromEntries(formatoSP.formatToParts(agora).map((p) => [p.type, p.value]));
-  return { dia: DIA_POR_SIGLA[partes.weekday], minutos: Number(partes.hour) * 60 + Number(partes.minute) };
+  return { dia: DIA_POR_SIGLA[partes.weekday], minutos: Number(partes.hour) * 60 + Number(partes.minute), segundos: Number(partes.second) };
 }
 
 function intervaloDoDia(horario: HorarioSemana, dia: DiaSemana): Intervalo | null {
@@ -73,6 +74,34 @@ export function situacaoHorario(horario: HorarioSemana, agora: Date): SituacaoHo
     }
   }
   return { aberto: false, ...D12_HORARIO.fechadoSemPrevisao };
+}
+
+/**
+ * Regra de horário da reserva (decisão da usuária, 18/12), igual à da API
+ * (api/src/Horario.php, recusaReserva), em segundos: só reserva com o ponto
+ * aberto agora (abre <= agora < fecha; "23:59" conta como 24:00) e com pelo
+ * menos `ttlMin` minutos até fechar. Virada do dia: enquanto o fechamento da
+ * cadeia for "23:59" e faltar menos que o TTL, se o dia seguinte abre às
+ * "00:00", soma o horário dele e segue. 24 h seguido de 24 h nunca recusa.
+ */
+export function recusaHorario(horario: HorarioSemana, agora: Date, ttlMin: number): null | 'fechado' | 'fecha-em-breve' {
+  const { dia, minutos, segundos } = relogioSP(agora);
+  const hoje = intervaloDoDia(horario, dia);
+  if (!hoje) return 'fechado';
+  const fimEmSeg = (i: Intervalo) => (minutosDe(i.fecha) + (i.fecha === '23:59' ? 1 : 0)) * 60;
+  const agoraSeg = minutos * 60 + segundos;
+  const fecha = fimEmSeg(hoje);
+  if (agoraSeg < minutosDe(hoje.abre) * 60 || agoraSeg >= fecha) return 'fechado';
+  const ttl = ttlMin * 60;
+  let restante = fecha - agoraSeg;
+  let fim = hoje.fecha;
+  for (let passo = 1; fim === '23:59' && restante < ttl && passo <= 7; passo++) {
+    const prox = intervaloDoDia(horario, ((dia + passo) % 7) as DiaSemana);
+    if (!prox || prox.abre !== '00:00') break;
+    restante += fimEmSeg(prox);
+    fim = prox.fecha;
+  }
+  return restante < ttl ? 'fecha-em-breve' : null;
 }
 
 export type LinhaHorario = { dia: string; valor: string; hoje: boolean };

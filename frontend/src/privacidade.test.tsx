@@ -2,7 +2,6 @@ import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Location } from 'react-router';
 import { CHAVE_SESSAO_MODO } from './discreto/decisoes';
-import { CHAVE_SESSAO_PONTO } from './ponto/contexto';
 import { renderApp } from './test/renderApp';
 
 describe('Sem localização do aparelho', () => {
@@ -21,10 +20,8 @@ describe('Sem localização do aparelho', () => {
     Reflect.deleteProperty(window.navigator, 'geolocation');
   });
 
-  it('"Escolher ponto de apoio" abre /pontos sem chamar navigator.geolocation', async () => {
-    const { user } = renderApp('/');
-
-    await user.click(screen.getByRole('link', { name: 'Escolher ponto de apoio' }));
+  it('/pontos abre sem chamar navigator.geolocation (o botão do Início saiu em 18/12)', async () => {
+    renderApp('/pontos');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Escolher ponto de apoio' })).toBeInTheDocument();
     expect(geolocation.getCurrentPosition).not.toHaveBeenCalled();
@@ -70,9 +67,9 @@ describe('Busca de /kits fica só na memória', () => {
     expect(url).not.toMatch(/estoque|filtro|busca|termo|[?#]/i);
     expect(window.location.href.toLowerCase()).not.toContain('vila');
     for (const armazenamento of [window.sessionStorage, window.localStorage]) {
-      // Só as chaves conhecidas (modo discreto e ponto escolhido); a busca e o filtro nunca.
+      // Só a chave do modo discreto (hershield.ponto saiu em 18/12); a busca e o filtro nunca.
       for (const chave of Object.keys(armazenamento)) {
-        expect([CHAVE_SESSAO_MODO, CHAVE_SESSAO_PONTO], chave).toContain(chave);
+        expect(chave).toBe(CHAVE_SESSAO_MODO);
         expect(`${chave}=${armazenamento.getItem(chave)}`.toLowerCase()).not.toContain('vila');
       }
     }

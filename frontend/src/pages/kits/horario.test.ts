@@ -27,7 +27,7 @@ const sp = (dataHora: string) => new Date(`${dataHora}:00-03:00`);
 describe('relógio de São Paulo', () => {
   it('usa o fuso America/Sao_Paulo, não o do aparelho nem o UTC', () => {
     // 01:30 UTC de sexta = 22:30 de quinta em São Paulo.
-    expect(relogioSP(new Date('2026-12-18T01:30:00Z'))).toEqual({ dia: 4, minutos: 22 * 60 + 30 });
+    expect(relogioSP(new Date('2026-12-18T01:30:00Z'))).toEqual({ dia: 4, minutos: 22 * 60 + 30, segundos: 0 });
   });
 });
 

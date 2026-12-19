@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation, type InitialEntry, type Location } from 'react-router';
 import { App } from '../App';
 import { ModoDiscretoProvider } from '../discreto/ModoDiscretoContext';
-import { PontoEscolhidoProvider } from '../ponto/PontoEscolhidoContext';
 
 /** Guarda a localização atual do roteador (para testar o que vai para a URL). */
 function SondaLocalizacao({ registro }: { registro: { atual: Location | null } }) {
@@ -26,12 +25,10 @@ export function renderApp(rota: InitialEntry = '/', opcoes: Opcoes = {}) {
   const registro: { atual: Location | null } = { atual: null };
   const resultado = render(
     <ModoDiscretoProvider inicial={opcoes.discreto}>
-      <PontoEscolhidoProvider>
-        <MemoryRouter initialEntries={[rota]}>
-          <App />
-          <SondaLocalizacao registro={registro} />
-        </MemoryRouter>
-      </PontoEscolhidoProvider>
+      <MemoryRouter initialEntries={[rota]}>
+        <App />
+        <SondaLocalizacao registro={registro} />
+      </MemoryRouter>
     </ModoDiscretoProvider>,
   );
   return { user, localizacao: () => registro.atual!, ...resultado };

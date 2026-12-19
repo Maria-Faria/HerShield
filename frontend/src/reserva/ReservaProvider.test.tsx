@@ -35,6 +35,8 @@ const ponto = (id: string, kits: number | null): PontoApoio => ({
   nome: `Ponto ${id}`,
   bairro: 'Centro',
   cidade: 'Teste',
+  rua: null,
+  numero: null,
   horario: { segunda_a_sexta: { abre: '00:00', fecha: '23:59' }, sabado: null, domingo: null },
   kitsDisponiveis: kits,
   banheiro: { possui: false, recursos: null },

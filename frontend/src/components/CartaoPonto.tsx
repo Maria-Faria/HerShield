@@ -9,8 +9,7 @@ type Props = {
   ponto: PontoApoio;
   linhaEndereco: string;
   horario: { destaque: string; detalhe: string };
-  motivo: string | null;
-  rotuloKits: string;
+  rotuloKits?: string;
   hrefDetalhes: string;
   aoVerDetalhes?: () => void;
 };
@@ -19,7 +18,7 @@ type Props = {
  * Cartão de um ponto de apoio (design system 4.10). O cartão não é clicável:
  * a única ação é "Ver detalhes", com o nome do ponto no nome acessível.
  */
-export function CartaoPonto({ ponto, linhaEndereco, horario, motivo, rotuloKits, hrefDetalhes, aoVerDetalhes }: Props) {
+export function CartaoPonto({ ponto, linhaEndereco, horario, rotuloKits, hrefDetalhes, aoVerDetalhes }: Props) {
   const idTitulo = `ponto-${ponto.id}`;
   const k = ponto.kitsDisponiveis;
   const variante = k === null ? 'nao_informado' : k > 0 ? 'disponivel' : 'indisponivel';
@@ -45,9 +44,8 @@ export function CartaoPonto({ ponto, linhaEndereco, horario, motivo, rotuloKits,
               <span className="whitespace-nowrap">· {horario.detalhe}</span>
             </span>
           </p>
-          {motivo && <p className="text-tinta-suave">{motivo}</p>}
           <div className="mt-1 flex">
-            <BadgeStatus variante={variante}>{rotuloKits}</BadgeStatus>
+            {rotuloKits && <BadgeStatus variante={variante}>{rotuloKits}</BadgeStatus>}
           </div>
         </div>
       </div>

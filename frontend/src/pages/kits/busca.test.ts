@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bairrosDe, pontosEmCache, type PontoApoio } from '../../dados/pontos';
 import { buscarPontos, normalizar, rotuloKits } from './busca';
+import { D14_NIVEL } from './decisoes';
 
 const PONTOS = pontosEmCache()!;
 const BAIRROS = bairrosDe(PONTOS);
@@ -24,23 +25,19 @@ describe('busca', () => {
     expect(normalizar('  Jardim   AMÉRICA ')).toBe('jardim america');
     const r = buscarPontos(PONTOS, 'jardim america', true, AGORA, BAIRROS);
     expect(nomes(r)).toEqual(['Centro Comunitário']);
-    expect(r.tipo === 'lista' && r.itens[0].motivo).toBe('No bairro buscado');
+    expect(r.tipo === 'lista' && r.itens[0].nivel).toBe(D14_NIVEL.bairro);
   });
 
   it('acha pelo nome do local, sem acento', () => {
     const r = buscarPontos(PONTOS, 'farmacia', true, AGORA, BAIRROS);
     expect(nomes(r)).toEqual(['Farmácia do Povo', 'Farmácia Solidária']);
-    expect(r.tipo === 'lista' && r.itens.every((i) => i.motivo === 'Nome parecido com a busca')).toBe(true);
+    expect(r.tipo === 'lista' && r.itens.every((i) => i.nivel === D14_NIVEL.nome)).toBe(true);
   });
 
   it('bairro buscado vem antes de nome parecido', () => {
     // "centro": bairro Centro (UBS Central, Universidade) e nome "Centro Comunitário".
     const r = buscarPontos(PONTOS, 'centro', true, AGORA, BAIRROS);
-    expect(r.tipo === 'lista' && r.itens.map((i) => i.motivo)).toEqual([
-      'No bairro buscado',
-      'No bairro buscado',
-      'Nome parecido com a busca',
-    ]);
+    expect(r.tipo === 'lista' && r.itens.map((i) => i.nivel)).toEqual([D14_NIVEL.bairro, D14_NIVEL.bairro, D14_NIVEL.nome]);
     // Dentro do bairro: mais kits primeiro (UBS Central 15, Universidade 4).
     expect(nomes(r)).toEqual(['UBS Central', 'Universidade', 'Centro Comunitário']);
   });
@@ -54,7 +51,7 @@ describe('busca', () => {
     expect(r.tipo).toBe('lista');
     if (r.tipo !== 'lista') return;
     expect(r.itens).toHaveLength(total);
-    expect(r.itens.every((i) => i.motivo === 'Na cidade buscada')).toBe(true);
+    expect(r.itens.every((i) => i.nivel === D14_NIVEL.cidade)).toBe(true);
     expect(r.itens.every((i) => normalizar(i.ponto.cidade) === busca)).toBe(true);
   });
 
@@ -84,8 +81,7 @@ describe('busca', () => {
       'Universidade',
       'Comunidade Cultural',
     ]);
-    expect(r.tipo === 'lista' && r.itens[0].motivo).toBe('Aberto agora e com kits');
-    expect(r.tipo === 'lista' && r.itens.at(-1)!.motivo).toBeNull();
+    expect(r.tipo === 'lista' && r.itens.every((i) => i.nivel === 0)).toBe(true);
   });
 
   it('sem resultado devolve os bairros dos dados', () => {
@@ -98,7 +94,7 @@ describe('busca', () => {
     expect(r.tipo).toBe('sem-kits-na-busca');
     expect(nomes(r)).not.toContain('Biblioteca Municipal');
     expect(nomes(r)).toHaveLength(9);
-    expect(r.tipo === 'sem-kits-na-busca' && r.sugestoes.every((i) => i.motivo === 'Em outro bairro')).toBe(true);
+    expect(r.tipo === 'sem-kits-na-busca' && r.sugestoes.every((i) => i.nivel === D14_NIVEL.outroBairro)).toBe(true);
   });
 
   it('com o filtro desligado mostra o ponto sem kits', () => {

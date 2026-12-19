@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { usePontos } from '../dados/usePontos';
 import { ROTAS, rotaPonto, type OrigemPonto } from '../rotas';
 import { podeReservar } from './podeReservar';
+import type { MotivoRecusa } from './servicoReserva';
 import { useReserva } from './useReserva';
 
 /** De onde a pessoa chegou à tela de reserva (vai no state do roteador, nunca na URL). */
@@ -13,12 +14,13 @@ export type EstadoNavegacaoReserva = { origem: OrigemReserva; origemPonto?: Orig
 export const AVISO_NAO_RESERVOU = 'nao-reservou';
 
 /**
- * Ação do item 1 da Home (com ponto escolhido) e de "Reservar 1 kit"
+ * Ação de "Reservar 1 kit" no detalhe do ponto
  * (reserva.md, seção 1). Recalcula tudo no momento do toque:
  * - reserva ativa: mostra a mesma, sem criar outra;
  * - podeReservar falso (fechado, sem kits ou não informado): não reserva e
  *   abre o detalhe, onde o AvisoReserva explica o motivo;
- * - senão: cria a reserva e abre /reserva.
+ * - senão: cria a reserva e abre /reserva. Reservar não guarda o ponto
+ *   (decisão da usuária, 18/12: hershield.ponto saiu).
  */
 export function useIrParaReserva() {
   const navigate = useNavigate();
@@ -33,17 +35,19 @@ export function useIrParaReserva() {
       if (estado?.situacao === 'ativa' && estado.reserva.expiraEm > agora.getTime()) return paraReserva(true);
 
       const ponto = pontos?.find((p) => p.id === pontoId);
-      const paraDetalhe = () =>
+      // `recusa`: o motivo dado pela API (vai no state do roteador, nunca na URL).
+      const paraDetalhe = (recusa?: MotivoRecusa | 'erro') =>
         navigate(rotaPonto(pontoId), {
           state: {
             origem: origem.origem === 'inicio' ? 'inicio' : (origem.origemPonto ?? 'kits'),
             aviso: AVISO_NAO_RESERVOU,
+            ...(recusa ? { recusa } : {}),
           },
         });
       if (!ponto || !podeReservar(ponto, agora)) return paraDetalhe();
 
       const r = await reservar(ponto, agora);
-      if (r.tipo === 'recusada') return paraDetalhe();
+      if (r.tipo === 'recusada') return paraDetalhe(r.motivo);
       return paraReserva(r.tipo === 'ja-existia');
     },
     [navigate, pontos, estado, reservar],

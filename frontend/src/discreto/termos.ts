@@ -32,6 +32,28 @@ export const termos = {
   // O README ainda cita "Kit menstrual reservado" na tabela do modo discreto.
   'reserva.confirmada': { normal: 'Kit reservado!', discreto: 'Reserva confirmada' },
 
+  // Títulos dos artigos de /cuidados (src/dados/artigos.ts, página nova da usuária, 18/12).
+  // O título é como um item de menu: segue o dicionário. Versões revisadas pelo curador (aprovadas em 18/12).
+  'artigo.como-usar': { normal: 'Como usar um absorvente?', discreto: 'Como usar o produto?' },
+  'artigo.como-descartar': { normal: 'Como descartar produtos menstruais?', discreto: 'Como descartar o produto?' },
+  'artigo.quando-trocar': { normal: 'Quando trocar o absorvente?', discreto: 'Quando trocar o produto?' },
+  'artigo.roupas': { normal: 'Que roupas usar durante a menstruação?', discreto: 'Que roupas usar nesses dias?' },
+  'artigo.higiene': { normal: 'Como cuidar da higiene íntima?', discreto: 'Como cuidar da higiene?' },
+  'artigo.tipos': { normal: 'Tipos de produtos menstruais', discreto: 'Tipos de produto' },
+  'artigo.evitar': { normal: 'O que evitar durante a menstruação', discreto: 'O que evitar nesses dias?' },
+  'artigo.alimentacao': { normal: 'Alimentação durante a menstruação', discreto: 'Alimentação nesses dias' },
+  'artigo.ciclo': { normal: 'Como monitorar seu ciclo menstrual', discreto: 'Como acompanhar o ciclo?' },
+
+  // Início: atalho para a reserva aberta (pedido da usuária, 18/12). Já é neutro nos dois modos.
+  'inicio.minha-reserva': { normal: 'Ver minha reserva', discreto: 'Ver minha reserva' },
+
+  // Tela de sintomas (/saude, Screens/symptoms.png). Versões discretas pendentes de revisão do curador.
+  'saude.titulo': { normal: 'Dúvidas sobre sintomas', discreto: 'Informações de saúde' },
+  'sintoma.colicas': { normal: 'Cólicas menstruais', discreto: 'Dor nesses dias' },
+  'sintoma.sangramento-intenso': { normal: 'Sangramento intenso', discreto: 'Perda de sangue intensa' },
+  'sintoma.escape': { normal: 'Sangramento de escape', discreto: 'Escape fora do período' },
+  'sintoma.irregular': { normal: 'Menstruação irregular', discreto: 'Ciclo irregular' },
+
   // Nome acessível de ícone de produto quando ele aparecer sozinho, sem texto ao lado.
   'icone.produto': { normal: 'absorvente', discreto: 'caixa' },
 } as const satisfies Record<string, { normal: string; discreto: string }>;

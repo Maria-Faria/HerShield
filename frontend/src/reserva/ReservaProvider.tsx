@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { geracaoPontosAtual, invalidarPontos } from '../dados/pontos';
 import { useModoDiscreto } from '../discreto/useModoDiscreto';
 import { ReservaContexto, type EstadoReserva, type ReservaValor } from './contexto';
 import { ErroReserva, servicoReserva } from './servicoReserva';
@@ -16,6 +17,13 @@ export function ReservaProvider({ children }: { children: ReactNode }) {
   const estadoRef = useRef(estado);
   estadoRef.current = estado;
   const emAndamento = useRef(false);
+  const [geracaoPontosNaReserva, setGeracao] = useState(0);
+  const geracaoRef = useRef(geracaoPontosNaReserva);
+  geracaoRef.current = geracaoPontosNaReserva;
+  /** Reserva encerrada: uma lista da API buscada com ela ativa ficou com um kit a menos. */
+  const liberarNaLista = useCallback(() => {
+    if (geracaoPontosAtual() > geracaoRef.current) invalidarPontos();
+  }, []);
 
   // D32: a visibilidade do código fica aqui, e não na tela, para valer mesmo
   // quando o modo muda com a tela de reserva fechada.
@@ -31,8 +39,10 @@ export function ReservaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ativa) return;
-    const expirar = () =>
+    const expirar = () => {
       setEstado((e) => (e && e.reserva === ativa && e.situacao === 'ativa' ? { ...e, situacao: 'expirada' } : e));
+      liberarNaLista();
+    };
     const falta = ativa.expiraEm - Date.now();
     if (falta <= 0) {
       expirar();
@@ -40,7 +50,7 @@ export function ReservaProvider({ children }: { children: ReactNode }) {
     }
     const id = window.setTimeout(expirar, falta);
     return () => window.clearTimeout(id);
-  }, [ativa]);
+  }, [ativa, liberarNaLista]);
 
   const reservar = useCallback<ReservaValor['reservar']>(async (ponto, agora) => {
     const atual = estadoRef.current;
@@ -50,11 +60,15 @@ export function ReservaProvider({ children }: { children: ReactNode }) {
     emAndamento.current = true;
     try {
       const reserva = await servicoReserva().criar({ pontoId: ponto.id, disponivel: ponto.kitsDisponiveis }, agora);
+      setGeracao(geracaoPontosAtual());
       setEstado({ reserva, situacao: 'ativa' });
       setCodigoVisivel(!discretoRef.current);
       return { tipo: 'criada' };
     } catch (e) {
-      return { tipo: 'recusada', motivo: e instanceof ErroReserva ? e.motivo : 'erro' };
+      const motivo = e instanceof ErroReserva ? e.motivo : 'erro';
+      // A API viu outro saldo ou outro horário: a lista na tela está velha.
+      if (motivo === 'sem-kits' || motivo === 'fechado' || motivo === 'fecha-em-breve') invalidarPontos();
+      return { tipo: 'recusada', motivo };
     } finally {
       emAndamento.current = false;
     }
@@ -62,21 +76,29 @@ export function ReservaProvider({ children }: { children: ReactNode }) {
 
   const cancelar = useCallback(async () => {
     const atual = estadoRef.current;
-    if (atual?.situacao !== 'ativa') return;
-    await servicoReserva().cancelar(atual.reserva);
+    if (atual?.situacao !== 'ativa') return true;
+    try {
+      await servicoReserva().cancelar(atual.reserva);
+    } catch {
+      // Rede ou erro do servidor: a reserva continua ativa; a tela avisa.
+      return false;
+    }
     setEstado((e) => (e?.reserva === atual.reserva ? { ...e, situacao: 'cancelada' } : e));
-  }, []);
+    liberarNaLista();
+    return true;
+  }, [liberarNaLista]);
 
   const valor = useMemo<ReservaValor>(
     () => ({
       estado,
       ativas: ativa ? { [ativa.pontoId]: 1 } : {},
+      geracaoPontosNaReserva,
       reservar,
       cancelar,
       codigoVisivel,
       definirCodigoVisivel: setCodigoVisivel,
     }),
-    [estado, ativa, reservar, cancelar, codigoVisivel],
+    [estado, ativa, reservar, cancelar, codigoVisivel, geracaoPontosNaReserva],
   );
   return <ReservaContexto.Provider value={valor}>{children}</ReservaContexto.Provider>;
 }

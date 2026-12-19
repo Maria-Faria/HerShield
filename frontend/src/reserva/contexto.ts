@@ -17,10 +17,12 @@ export type ReservaValor = {
   estado: EstadoReserva;
   /** Reservas ativas por ponto, para o saldo mostrado (estoque.ts). */
   ativas: ReservasAtivas;
+  /** Geração da lista da API quando a reserva ativa foi criada (dados/pontos.ts); listas mais novas já a descontam. */
+  geracaoPontosNaReserva: number;
   /** Cria a reserva, ou devolve a ativa (uma por vez). `ponto` já com o disponível descontado. */
   reservar: (ponto: PontoApoio, agora: Date) => Promise<ResultadoReservar>;
-  /** Cancela a reserva ativa e devolve o kit ao saldo. */
-  cancelar: () => Promise<void>;
+  /** Cancela a reserva ativa e devolve o kit ao saldo. `false` = não deu (rede ou servidor); a reserva continua. */
+  cancelar: () => Promise<boolean>;
   /**
    * Código de retirada visível na tela (D32, decidida pela usuária em 17/12).
    * Ao criar: visível no modo normal, oculto no discreto. Entrar no modo

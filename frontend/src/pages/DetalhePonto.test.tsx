@@ -6,7 +6,6 @@ import { TTL_RESERVA_MIN } from '../config/reserva';
 import { pontosEmCache, usarFontePontos, type PontoApoio } from '../dados/pontos';
 import { CHAVE_SESSAO_MODO } from '../discreto/decisoes';
 import { termos } from '../discreto/termos';
-import { CHAVE_SESSAO_PONTO } from '../ponto/contexto';
 import { renderApp } from '../test/renderApp';
 
 const EXPLICITO = /absorvente|menstrua|fluxo|c[oó]lica/i;
@@ -65,10 +64,12 @@ describe('Detalhe do ponto: aberto e com kits (o layout)', () => {
     expect(document.title).toBe('Ponto de apoio · HerShield');
 
     const resumo = screen.getByRole('region', { name: 'UBS Central' });
-    expect(within(resumo).getByText('Centro, Porto Lilás')).toBeInTheDocument(); // D11 + D19
+    // D19 alterada em 18/12: rua e número fictícios do catálogo v1.4, depois bairro e cidade.
+    expect(within(resumo).getByText('Rua das Violetas, 120, Centro, Porto Lilás')).toBeInTheDocument();
     expect(within(resumo).getByText('Aberto agora')).toBeInTheDocument(); // D12
     expect(within(resumo).getByText('· fecha às 19h')).toBeInTheDocument();
-    expect(resumo.textContent).not.toMatch(/Rua|km|metros|perto/i);
+    // D14: nunca distância (a rua fictícia agora aparece, D19 de 18/12).
+    expect(resumo.textContent).not.toMatch(/\bkm\b|metros|perto/i);
 
     const kits = screen.getByRole('region', { name: 'Kits neste ponto' }); // D20
     expect(within(kits).getByText('15 kits disponíveis').closest('[data-status]')).toHaveAttribute(
@@ -107,7 +108,7 @@ describe('Detalhe do ponto: aberto e com kits (o layout)', () => {
     expect(fontes['./DetalhePonto.tsx']).toMatch(/\{TTL_RESERVA_MIN\} minutos/);
   });
 
-  it('"Reservar 1 kit" cria a reserva simulada e abre /reserva, sem rede e sem gravar nada', async () => {
+  it('"Reservar 1 kit" cria a reserva simulada e abre /reserva, sem rede e sem gravar nada (reservar não guarda o ponto, 18/12)', async () => {
     relogio('2026-12-17T10:00');
     const fetchEspiao = vi.spyOn(globalThis, 'fetch');
     const { user, localizacao } = renderApp('/pontos/01');
@@ -123,9 +124,9 @@ describe('Detalhe do ponto: aberto e com kits (o layout)', () => {
     expect(window.localStorage).toHaveLength(0);
   });
 
-  it('abrir a tela não escolhe o ponto (D17)', () => {
+  it('abrir a tela não grava nada', () => {
     renderApp('/pontos/01');
-    expect(window.sessionStorage.getItem(CHAVE_SESSAO_PONTO)).toBeNull();
+    expect(window.sessionStorage).toHaveLength(0);
   });
 });
 
@@ -236,7 +237,7 @@ describe('Detalhe do ponto: ordem dos blocos (D21 e D22, posições alteradas pe
       .slice(1)
       .map((h) => h.textContent);
 
-  it('com reserva: kits, banheiro, horários, como retirar; Tab passa por Voltar, Reservar, Escolher e Escolher outro', async () => {
+  it('com reserva: kits, banheiro, horários, como retirar; Tab passa por Voltar e Reservar (D23 removida em 18/12)', async () => {
     relogio('2026-12-17T10:00');
     const { user } = renderApp('/pontos/01');
     expect(titulosH2()).toEqual([...ORDEM, 'Como retirar']);
@@ -244,8 +245,6 @@ describe('Detalhe do ponto: ordem dos blocos (D21 e D22, posições alteradas pe
     const ordemTab = [
       screen.getByRole('link', { name: 'Voltar' }),
       reservar()!,
-      screen.getByRole('button', { name: 'Escolher este ponto' }),
-      screen.getByRole('link', { name: 'Escolher outro ponto' }),
     ];
     ordemTab[0]!.focus();
     for (const el of ordemTab.slice(1)) {
@@ -273,16 +272,17 @@ describe('Detalhe do ponto: ordem dos blocos (D21 e D22, posições alteradas pe
 });
 
 describe('Detalhe do ponto: banheiro (D21)', () => {
-  it('lista os 7 recursos em ordem fixa, Água corrente e Privacidade primeiro', () => {
+  // 18/12: o novo ListaRecursos da usuária ordena pela ordem do catálogo (Privacidade por último).
+  it('lista os 7 recursos em ordem fixa (a do catálogo)', () => {
     renderApp('/pontos/01');
     expect(linhasRecursos()).toEqual([
       'Água corrente: Disponível',
-      'Privacidade: Disponível',
       'Sabonete: Disponível',
       'Papel higiênico: Disponível',
       'Lixeira: Disponível',
       'Tranca na porta: Disponível',
       'Acessibilidade: Disponível',
+      'Privacidade: Disponível',
     ]);
   });
 
@@ -300,7 +300,11 @@ describe('Detalhe do ponto: banheiro (D21)', () => {
       .getAllByRole('listitem')
       .find((l) => l.textContent?.startsWith('Acessibilidade'))!;
     expect(li).toHaveTextContent('Acessibilidade: Não informado');
-    expect(li.querySelector('[data-status]')).toHaveAttribute('data-status', 'nao_informado');
+    // Ícone próprio para cada estado (texto + ícone, nunca só a cor); decorativo, o texto já diz o estado.
+    const icones = [...li.querySelectorAll('img')].map((i) => i.getAttribute('src') ?? '');
+    expect(icones.some((src) => /nao-informado/.test(src))).toBe(true);
+    expect(icones.some((src) => /(^|\/)disponivel|indisponivel/.test(src))).toBe(false);
+    for (const img of li.querySelectorAll('img')) expect(img).toHaveAttribute('aria-hidden', 'true');
     expect(li).not.toHaveTextContent(/Disponível/);
   });
 
@@ -367,61 +371,7 @@ describe('Detalhe do ponto: id inválido', () => {
   });
 });
 
-describe('Detalhe do ponto: escolher e limpar (D23)', () => {
-  it('escolher grava só o id, anuncia e leva o foco a "Limpar escolha"; limpar desfaz', async () => {
-    const { user } = renderApp('/pontos/05');
-    expect(regiaoDaTela()).toHaveTextContent('');
-
-    await user.click(screen.getByRole('button', { name: 'Escolher este ponto' }));
-    expect(window.sessionStorage.getItem(CHAVE_SESSAO_PONTO)).toBe('05');
-    expect(Object.keys(window.sessionStorage)).toEqual([CHAVE_SESSAO_PONTO]);
-    expect(screen.getByText('Este é o seu ponto escolhido')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Limpar escolha' })).toHaveFocus();
-    expect(regiaoDaTela()).toHaveTextContent('Ponto escolhido: UBS Tinga.');
-    expect(screen.queryByRole('button', { name: 'Escolher este ponto' })).toBeNull();
-
-    await user.click(screen.getByRole('button', { name: 'Limpar escolha' }));
-    expect(window.sessionStorage.getItem(CHAVE_SESSAO_PONTO)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Escolher este ponto' })).toHaveFocus();
-    expect(regiaoDaTela()).toHaveTextContent('Escolha de ponto removida.');
-  });
-
-  it('com outro ponto escolhido, mostra qual é e troca sem confirmação', async () => {
-    window.sessionStorage.setItem(CHAVE_SESSAO_PONTO, '04');
-    const { user } = renderApp('/pontos/05');
-    expect(screen.getByText('Seu ponto agora: Farmácia Solidária')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Escolher este ponto' }));
-    expect(window.sessionStorage.getItem(CHAVE_SESSAO_PONTO)).toBe('05');
-    expect(screen.queryByText(/Seu ponto agora/)).toBeNull();
-  });
-
-  it('efeito na Home: com o ponto escolhido, o item 1 leva à reserva (fechado: a esta tela); sem ele, a /kits', async () => {
-    relogio('2026-12-17T23:00'); // UBS Tinga fechada: não reserva, abre o detalhe
-    const { user } = renderApp('/pontos/05');
-    await user.click(screen.getByRole('button', { name: 'Escolher este ponto' }));
-    await user.click(screen.getByRole('link', { name: 'Voltar' }));
-    await user.click(screen.getByRole('link', { name: 'HerShield, página inicial' }));
-    const item1 = screen.getByRole('link', { name: termos['menu.absorvente'].normal });
-    expect(item1).toHaveAttribute('href', '/reserva');
-
-    await user.click(item1);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Ponto de apoio: UBS Tinga' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Limpar escolha' }));
-    await user.click(screen.getByRole('link', { name: 'Voltar' }));
-    expect(screen.getByRole('link', { name: termos['menu.absorvente'].normal })).toHaveAttribute('href', '/kits');
-  });
-
-  it('"Escolher outro ponto" leva a /kits sem limpar a escolha', async () => {
-    window.sessionStorage.setItem(CHAVE_SESSAO_PONTO, '05');
-    const { user, localizacao } = renderApp('/pontos/05');
-    const link = screen.getByRole('link', { name: 'Escolher outro ponto' });
-    expect(link).toHaveAttribute('href', '/kits');
-    await user.click(link);
-    expect(localizacao().pathname).toBe('/kits');
-    expect(window.sessionStorage.getItem(CHAVE_SESSAO_PONTO)).toBe('05');
-  });
-});
+// D23 ("Escolher este ponto" e "Escolher outro ponto" no detalhe) removida pela usuária em 18/12.
 
 describe('Detalhe do ponto: destino do "Voltar" pela origem', () => {
   const voltar = () => screen.getByRole('link', { name: 'Voltar' });
@@ -431,18 +381,6 @@ describe('Detalhe do ponto: destino do "Voltar" pela origem', () => {
     await user.click(screen.getByRole('link', { name: 'Ver detalhes: Farmácia Solidária' }));
     expect(localizacao().state).toEqual({ origem: 'kits' });
     expect(voltar()).toHaveAttribute('href', '/kits');
-  });
-
-  it('vindo do item 1 da Home sem poder reservar (fechado): volta a /', async () => {
-    relogio('2026-12-17T23:00');
-    window.sessionStorage.setItem(CHAVE_SESSAO_PONTO, '04');
-    const { user, localizacao } = renderApp('/');
-    await user.click(screen.getByRole('link', { name: termos['menu.absorvente'].normal }));
-    await screen.findByRole('heading', { level: 1, name: 'Ponto de apoio: Farmácia Solidária' });
-    expect(localizacao().pathname).toBe('/pontos/04');
-    expect(voltar()).toHaveAttribute('href', '/');
-    await user.click(voltar());
-    expect(localizacao().pathname).toBe('/');
   });
 
   it('vindo de /pontos: volta a /pontos', () => {
@@ -456,9 +394,8 @@ describe('Detalhe do ponto: destino do "Voltar" pela origem', () => {
   });
 
   it('a origem não vai para a URL', async () => {
-    window.sessionStorage.setItem(CHAVE_SESSAO_PONTO, '04');
-    const { user, localizacao } = renderApp('/');
-    await user.click(screen.getByRole('link', { name: termos['menu.absorvente'].normal }));
+    const { user, localizacao } = renderApp('/kits');
+    await user.click(screen.getAllByRole('link', { name: /^Ver detalhes:/ })[0]);
     expect(localizacao().search).toBe('');
     expect(localizacao().hash).toBe('');
     expect(localizacao().pathname).not.toMatch(/inicio|origem/);
@@ -517,8 +454,9 @@ describe('Detalhe do ponto: modo discreto', () => {
 });
 
 describe('Detalhe do ponto: o estado muda com a tela aberta (relógio de 1 min)', () => {
-  it('18h59 → 19h na UBS Central: o botão some, o foco vai para o aviso e há anúncio', () => {
-    relogio('2026-12-17T18:59');
+  // Regra "fecha em breve" (18/12): o botão some quando faltam menos de 30 min para fechar (igual à API, em segundos).
+  it('18h30 → 18h31 na UBS Central (fecha às 19h): o botão some, o foco vai para o aviso "Fecha em breve" e há anúncio', () => {
+    relogio('2026-12-17T18:30');
     renderApp('/pontos/01');
     act(() => reservar()!.focus());
     expect(reservar()).toHaveFocus();
@@ -527,17 +465,28 @@ describe('Detalhe do ponto: o estado muda com a tela aberta (relógio de 1 min)'
     avancarUmMinuto();
 
     expect(reservar()).toBeNull();
-    expect(within(screen.getByRole('region', { name: 'UBS Central' })).getByText('Fechado agora')).toBeInTheDocument();
+    // Continua aberto; só não aceita reserva.
+    expect(within(screen.getByRole('region', { name: 'UBS Central' })).getByText('Aberto agora')).toBeInTheDocument();
     expect(aviso()).toHaveFocus();
-    expect(regiaoDaTela()).toHaveTextContent('O ponto fechou. Não é possível reservar agora.');
+    expect(aviso()).toHaveAttribute('data-motivo', 'fecha-em-breve');
+    expect(aviso()).toHaveTextContent('Fecha em breve · fecha às 19h. A reserva vale 30 minutos');
+    expect(regiaoDaTela()).toHaveTextContent('O ponto fecha em breve. Não é possível reservar agora.');
   });
 
   it('sem foco no botão, só anuncia', () => {
-    relogio('2026-12-17T18:59');
+    relogio('2026-12-17T18:30');
     renderApp('/pontos/01');
     avancarUmMinuto();
     expect(aviso()).not.toHaveFocus();
-    expect(regiaoDaTela()).toHaveTextContent('O ponto fechou.');
+    expect(regiaoDaTela()).toHaveTextContent('O ponto fecha em breve.');
+  });
+
+  it('18h59 → 19h: o aviso troca de "Fecha em breve" para "Fechado agora"', () => {
+    relogio('2026-12-17T18:59');
+    renderApp('/pontos/01');
+    expect(aviso()).toHaveAttribute('data-motivo', 'fecha-em-breve');
+    avancarUmMinuto();
+    expect(aviso()).toHaveAttribute('data-motivo', 'fechado');
   });
 
   it('6h59 → 7h: o botão aparece e é anunciado, sem mover o foco', () => {
@@ -562,14 +511,13 @@ describe('Detalhe do ponto: o estado muda com a tela aberta (relógio de 1 min)'
 });
 
 describe('Detalhe do ponto: privacidade', () => {
-  it('nada vai para a URL ou o armazenamento além de hershield.ponto (e do modo)', async () => {
+  it('nada vai para a URL ou o armazenamento além do modo (abrir o detalhe não escolhe o ponto)', async () => {
     relogio('2026-12-17T10:00');
     const fetchEspiao = vi.spyOn(globalThis, 'fetch');
     const { user, localizacao } = renderApp('/kits');
 
     await user.click(screen.getByRole('link', { name: 'Ver detalhes: UBS Central' }));
     await user.click(screen.getByRole('button', { name: 'Modo discreto' }));
-    await user.click(screen.getByRole('button', { name: 'Escolher este ponto' }));
     avancarUmMinuto();
 
     const { pathname, search, hash, state } = localizacao();
@@ -577,8 +525,7 @@ describe('Detalhe do ponto: privacidade', () => {
     expect(search + hash).toBe('');
     expect(state).toEqual({ origem: 'kits' });
 
-    expect(Object.keys(window.sessionStorage).sort()).toEqual([CHAVE_SESSAO_MODO, CHAVE_SESSAO_PONTO].sort());
-    expect(window.sessionStorage.getItem(CHAVE_SESSAO_PONTO)).toBe('01');
+    expect(Object.keys(window.sessionStorage)).toEqual([CHAVE_SESSAO_MODO]);
     expect(window.localStorage).toHaveLength(0);
     expect(document.cookie).toBe('');
     expect(fetchEspiao).not.toHaveBeenCalled();

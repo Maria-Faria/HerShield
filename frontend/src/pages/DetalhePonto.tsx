@@ -1,23 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { BlocoTitulo } from '../components/BlocoTitulo';
-import { BotaoPrimario, LinkPrimario, LinkTexto } from '../components/Botoes';
-import { IconeRelogio } from '../components/IconesTela';
+import { BotaoPrimario, LinkPrimario } from '../components/Botoes';
+import { IconeRelogio, IconeStatusIndisponivel } from '../components/IconesTela';
 import { LinkVoltar } from '../components/LinkVoltar';
 import { AvisoReserva, type MotivoSemReserva } from '../components/ponto/AvisoReserva';
 import { CaixaInfo } from '../components/ponto/CaixaInfo';
 import { CartaoProduto } from '../components/ponto/CartaoProduto';
-import { EscolhaPonto } from '../components/ponto/EscolhaPonto';
 import { ListaRecursos } from '../components/ponto/ListaRecursos';
 import { PassosRetirada } from '../components/ponto/PassosRetirada';
 import { ResumoPonto } from '../components/ponto/ResumoPonto';
 import { TabelaHorarios } from '../components/ponto/TabelaHorarios';
 import { RegiaoAnuncio, useAnuncio } from '../components/RegiaoAnuncio';
 import { TTL_RESERVA_MIN } from '../config/reserva';
-import type { PontoApoio } from '../dados/pontos';
+import { enderecoCompleto, type PontoApoio } from '../dados/pontos';
 import { usePontos } from '../dados/usePontos';
-import { usePontoEscolhido } from '../ponto/usePontoEscolhido';
-import { podeReservar } from '../reserva/podeReservar';
+import { motivoNaoReserva, podeReservar } from '../reserva/podeReservar';
+import { ehMotivoRecusa, TEXTO_RECUSA } from '../reserva/textosRecusa';
 import { AVISO_NAO_RESERVOU, useIrParaReserva } from '../reserva/useIrParaReserva';
 import { destinoVoltarPonto, ROTAS, type OrigemPonto } from '../rotas';
 import { D12_HORARIO } from './kits/decisoes';
@@ -31,15 +30,22 @@ const DOCUMENTO = 'Ponto de apoio';
 const CLASSE_BLOCO_TITULO = 'px-5 py-[1.3125rem] min-[400px]:px-9';
 const CLASSE_TITULO = 'text-[2.125rem] leading-[2.625rem] font-extrabold';
 
-/** Por que não dá para reservar agora (detalhe-ponto.md 5.2 a 5.4). Falta de kit vem antes do horário. */
-function motivoSemReserva(ponto: PontoApoio, horario: SituacaoHorario): MotivoSemReserva {
-  if (ponto.kitsDisponiveis === null) return { tipo: 'nao-informado' };
-  if (ponto.kitsDisponiveis <= 0) return { tipo: 'sem-kits' };
-  return {
-    tipo: 'fechado',
-    detalhe: horario.detalhe,
-    previsto: horario.detalhe !== D12_HORARIO.fechadoSemPrevisao.detalhe,
-  };
+/**
+ * Por que não dá para reservar agora (detalhe-ponto.md 5.2 a 5.4, mais "fecha em
+ * breve" de 18/12). Mesma regra do podeReservar. Falta de kit vem antes do horário.
+ */
+function motivoSemReserva(ponto: PontoApoio, horario: SituacaoHorario, agora: Date): MotivoSemReserva {
+  const motivo = motivoNaoReserva(ponto, agora);
+  if (motivo === 'nao-informado') return { tipo: 'nao-informado' };
+  if (motivo === 'fecha-em-breve') return { tipo: 'fecha-em-breve', detalhe: horario.detalhe };
+  if (motivo === 'fechado') {
+    return {
+      tipo: 'fechado',
+      detalhe: horario.detalhe,
+      previsto: horario.detalhe !== D12_HORARIO.fechadoSemPrevisao.detalhe,
+    };
+  }
+  return { tipo: 'sem-kits' };
 }
 
 /**
@@ -48,17 +54,32 @@ function motivoSemReserva(ponto: PontoApoio, horario: SituacaoHorario): MotivoSe
  *
  * Ordem (posições de D21 e D22 alteradas pela usuária em 17/12): título,
  * resumo, kits, "Banheiro" (D21), "Horários" (D22), como retirar, validade,
- * reservar (ou o aviso), "Escolher este ponto" (D23) e "Escolher outro ponto".
+ * reservar (ou o aviso).
  *
  * Privacidade: abrir a tela não grava nada (D17). A origem do "Voltar" vem do
  * state do roteador, nunca da URL nem do armazenamento. "Reservar 1 kit" cria a
  * reserva simulada (só memória) e abre /reserva (docs/telas/reserva.md).
  */
+/**
+ * Recusa da API (limite, servidor ocupado, saldo ou horário que mudou). Visível
+ * além do anúncio aria-live. #8A1C1C sobre #FDE4E4: 7.68:1 (AA), com ícone e texto.
+ */
+function AvisoRecusa({ texto }: { texto: string }) {
+  return (
+    <p
+      data-recusa
+      className="mt-6 mb-6 flex items-start gap-3 rounded-xl bg-indisponivel-fundo p-4 text-lg text-indisponivel-texto"
+    >
+      <IconeStatusIndisponivel tamanho={24} className="mt-0.5 shrink-0" />
+      <span>{texto}</span>
+    </p>
+  );
+}
+
 export function DetalhePonto() {
   const { id } = useParams();
   const { state } = useLocation();
   const pontos = usePontos();
-  const { pontoId, escolher, limpar } = usePontoEscolhido();
   const { anuncio, anunciar } = useAnuncio();
   const agora = useAgora();
   const irParaReserva = useIrParaReserva();
@@ -71,19 +92,18 @@ export function DetalhePonto() {
   // Veio de um toque que não pôde reservar (item 1 da Home ou "Reservar 1 kit"):
   // o AvisoReserva abaixo diz o motivo; o anúncio avisa que nada foi reservado.
   const avisoNaoReservou = (state as { aviso?: unknown } | null)?.aviso === AVISO_NAO_RESERVOU;
+  // Motivo dado pela API, quando foi ela que recusou (state do roteador, nunca a URL).
+  const recusa = (state as { recusa?: unknown } | null)?.recusa;
+  const textoRecusa = avisoNaoReservou && ehMotivoRecusa(recusa) ? TEXTO_RECUSA[recusa] : null;
   useEffect(() => {
-    if (avisoNaoReservou) anunciar('Não foi possível reservar agora. Veja o motivo nesta tela.');
-  }, [avisoNaoReservou, anunciar]);
+    if (avisoNaoReservou) anunciar(textoRecusa ?? 'Não foi possível reservar agora. Veja o motivo nesta tela.');
+  }, [avisoNaoReservou, textoRecusa, anunciar]);
 
   const horario = ponto ? situacaoHorario(ponto.horario, agora) : null;
   const pode = ponto ? podeReservar(ponto, agora) : false;
-  const escolhido = ponto !== undefined && pontoId === ponto.id;
-  const outroEscolhido = pontoId && !escolhido ? lista?.find((p) => p.id === pontoId)?.nome : undefined;
 
   const reservarRef = useRef<HTMLButtonElement>(null);
   const avisoRef = useRef<HTMLDivElement>(null);
-  const escolherRef = useRef<HTMLButtonElement>(null);
-  const limparRef = useRef<HTMLButtonElement>(null);
   const tentarDeNovoRef = useRef<HTMLButtonElement>(null);
 
   // 5.9: o estado muda com a tela aberta (relógio de 1 min). Se o botão de
@@ -106,18 +126,15 @@ export function DetalhePonto() {
     if (pode) {
       anunciar('O ponto abriu. Já é possível reservar.');
     } else {
-      anunciar('O ponto fechou. Não é possível reservar agora.');
+      anunciar(
+        ponto && motivoNaoReserva(ponto, agora) === 'fecha-em-breve'
+          ? 'O ponto fecha em breve. Não é possível reservar agora.'
+          : 'O ponto fechou. Não é possível reservar agora.',
+      );
       if (focoNoReservar.current) avisoRef.current?.focus();
     }
     focoNoReservar.current = false;
   }, [pode, ponto?.id, anunciar]);
-
-  // Escolher / limpar: o botão tocado some; o foco vai para o que aparece no lugar.
-  const [focarEscolha, setFocarEscolha] = useState<'escolher' | 'limpar' | null>(null);
-  useEffect(() => {
-    if (focarEscolha === 'limpar') limparRef.current?.focus();
-    if (focarEscolha === 'escolher') escolherRef.current?.focus();
-  }, [focarEscolha]);
 
   useEffect(() => {
     if (pontos.status === 'erro') tentarDeNovoRef.current?.focus();
@@ -140,7 +157,9 @@ export function DetalhePonto() {
             Ponto de apoio
           </BlocoTitulo>
         </div>
-        <p className="mt-4 text-lg text-tinta">Carregando ponto…</p>
+        <p role="status" className="mt-4 text-lg text-tinta">
+          Carregando ponto…
+        </p>
       </div>
     );
   }
@@ -193,19 +212,6 @@ export function DetalhePonto() {
     );
   }
 
-  function aoEscolher() {
-    if (!ponto) return;
-    escolher(ponto.id);
-    anunciar(`Ponto escolhido: ${ponto.nome}.`);
-    setFocarEscolha('limpar');
-  }
-
-  function aoLimpar() {
-    limpar();
-    anunciar('Escolha de ponto removida.');
-    setFocarEscolha('escolher');
-  }
-
   return (
     <div className="mt-2 flex flex-col">
       {topo}
@@ -226,7 +232,7 @@ export function DetalhePonto() {
         <ResumoPonto
           id="nome-ponto"
           nome={ponto.nome}
-          localizacao={`${ponto.bairro}, ${ponto.cidade}`}
+          localizacao={enderecoCompleto(ponto)}
           horario={horario}
         />
       </div>
@@ -240,7 +246,6 @@ export function DetalhePonto() {
         <ListaRecursos id="titulo-banheiro" banheiro={ponto.banheiro} />
       </div>
 
-      {/* D22, posição alterada pela usuária em 17/12: logo depois do banheiro. */}
       <div className="mt-6">
         <TabelaHorarios id="titulo-horarios" linhas={horariosDaSemana(ponto.horario, agora)} />
       </div>
@@ -258,7 +263,7 @@ export function DetalhePonto() {
               Reserva válida por {TTL_RESERVA_MIN} minutos
             </CaixaInfo>
           </div>
-          {/* Cria (ou mostra) a reserva e abre /reserva; recalcula podeReservar no toque. */}
+          {textoRecusa && <AvisoRecusa texto={textoRecusa} />}
           <BotaoPrimario
             ref={reservarRef}
             grande
@@ -270,27 +275,10 @@ export function DetalhePonto() {
         </section>
       ) : (
         <div className="mt-6">
-          <AvisoReserva ref={avisoRef} motivo={motivoSemReserva(ponto, horario)} />
+          {textoRecusa && <AvisoRecusa texto={textoRecusa} />}
+          <AvisoReserva ref={avisoRef} motivo={motivoSemReserva(ponto, horario, agora)} />
         </div>
       )}
-
-      {/* D23: logo abaixo de "Reservar 1 kit". */}
-      <div className="mt-4">
-        <EscolhaPonto
-          escolhido={escolhido}
-          outroEscolhido={outroEscolhido}
-          aoEscolher={aoEscolher}
-          aoLimpar={aoLimpar}
-          refEscolher={escolherRef}
-          refLimpar={limparRef}
-        />
-      </div>
-
-      <div className="mt-4 flex justify-center">
-        <LinkTexto to={ROTAS.kits} destaque>
-          Escolher outro ponto
-        </LinkTexto>
-      </div>
 
       <RegiaoAnuncio anuncio={anuncio} papel="status" />
     </div>

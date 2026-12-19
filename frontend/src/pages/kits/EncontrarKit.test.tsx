@@ -1,13 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { pontosEmCache, usarFontePontos } from '../../dados/pontos';
+import { pontosEmCache, registrarTentativaSemOpcao, usarFontePontos } from '../../dados/pontos';
 import { termos } from '../../discreto/termos';
-import { CHAVE_SESSAO_PONTO } from '../../ponto/contexto';
 import { renderApp } from '../../test/renderApp';
-import { registrarTentativaSemOpcao } from './decisoes';
-
-vi.mock('./decisoes', async (original) => ({
-  ...(await original<typeof import('./decisoes')>()),
+vi.mock('../../dados/pontos', async (original) => ({
+  ...(await original<typeof import('../../dados/pontos')>()),
   registrarTentativaSemOpcao: vi.fn(),
 }));
 
@@ -17,6 +14,9 @@ const regiaoDaTela = () => document.querySelector<HTMLElement>('[data-regiao="an
 const campo = () => screen.getByRole('searchbox', { name: 'Cidade, bairro ou local' });
 const cartoes = () => screen.queryAllByRole('article');
 const nomesDosCartoes = () => cartoes().map((c) => within(c).getByRole('heading', { level: 3 }).textContent);
+
+/** Textos da antiga linha de motivo (D13), removida pela usuária em 18/12. */
+const MOTIVOS_REMOVIDOS = /No bairro buscado|Na cidade buscada|Nome parecido com a busca|Em outro bairro|Aberto agora e com kits/;
 
 /** Textos que aparecem na tela ou que o leitor de tela lê. */
 function textosAcessiveisDoDom() {
@@ -54,15 +54,19 @@ describe('Encontrar kit: estado vazio', () => {
     expect(regiaoDaTela()).toHaveAttribute('role', 'status');
   });
 
-  it('cada cartão mostra bairro, horário com texto, motivo e kits; "Ver detalhes" tem o nome do ponto', () => {
+  it('cada cartão mostra bairro, horário com texto e kits, sem linha de motivo (D13 removida em 18/12); "Ver detalhes" tem o nome do ponto', () => {
     renderApp('/kits');
     const cartao = screen.getByRole('article', { name: 'Farmácia Solidária' });
 
     expect(within(cartao).getByText('Bairro Vila Nova')).toBeInTheDocument();
+    // D11: a lista continua só com o bairro; a rua (catálogo v1.4) aparece só no detalhe.
+    expect(cartao).not.toHaveTextContent('Avenida dos Ipês');
     expect(within(cartao).getByText(/^(Aberto|Fechado) agora$/)).toBeInTheDocument();
     expect(within(cartao).getByText('10 kits disponíveis')).toBeInTheDocument();
     const link = within(cartao).getByRole('link', { name: 'Ver detalhes: Farmácia Solidária' });
     expect(link).toHaveAttribute('href', '/pontos/04');
+
+    expect(cartao).not.toHaveTextContent(MOTIVOS_REMOVIDOS);
 
     const nomesLinks = screen.getAllByRole('link', { name: /^Ver detalhes/ }).map((l) => l.textContent);
     expect(new Set(nomesLinks).size).toBe(nomesLinks.length);
@@ -70,11 +74,11 @@ describe('Encontrar kit: estado vazio', () => {
     for (const svg of cartao.querySelectorAll('svg')) expect(svg).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('D17: "Ver detalhes" não escolhe o ponto', async () => {
+  it('"Ver detalhes" abre o detalhe sem gravar nada', async () => {
     const { user, localizacao } = renderApp('/kits');
     await user.click(screen.getByRole('link', { name: 'Ver detalhes: Farmácia Solidária' }));
     expect(localizacao().pathname).toBe('/pontos/04');
-    expect(window.sessionStorage.getItem(CHAVE_SESSAO_PONTO)).toBeNull();
+    expect(window.sessionStorage).toHaveLength(0);
   });
 });
 
@@ -85,7 +89,7 @@ describe('Encontrar kit: busca', () => {
 
     expect(await screen.findByRole('heading', { level: 2, name: '1 ponto de apoio' })).toBeInTheDocument();
     expect(nomesDosCartoes()).toEqual(['Centro Comunitário']);
-    expect(screen.getByText('No bairro buscado')).toBeInTheDocument();
+    expect(screen.queryByText('No bairro buscado')).toBeNull(); // D13 removida em 18/12
     await waitFor(() => expect(regiaoDaTela()).toHaveTextContent('1 ponto de apoio.'));
     expect(campo()).toHaveFocus();
   });
@@ -98,7 +102,7 @@ describe('Encontrar kit: busca', () => {
     expect([...nomesDosCartoes()].sort()).toEqual(
       ['Centro Comunitário', 'Comunidade Cultural', 'Instituto Federal', 'UBS Tinga'].sort(),
     );
-    expect(screen.getAllByText('Na cidade buscada')).toHaveLength(4);
+    expect(screen.queryByText('Na cidade buscada')).toBeNull(); // D13 removida em 18/12
     for (const cartao of cartoes()) {
       expect(cartao).toHaveTextContent(/Bairro /);
       expect(cartao).not.toHaveTextContent(/Serra Violeta|Porto Lilás|Lagoa Magenta/);
@@ -151,7 +155,7 @@ describe('Encontrar kit: busca', () => {
     expect(screen.getByText('Os pontos encontrados estão sem kits agora.')).toBeInTheDocument();
     expect(nomesDosCartoes()).not.toContain('Biblioteca Municipal');
     expect(cartoes()).toHaveLength(9);
-    expect(screen.getAllByText('Em outro bairro')).toHaveLength(9);
+    expect(screen.queryByText('Em outro bairro')).toBeNull(); // D13 removida em 18/12
     await waitFor(() =>
       expect(regiaoDaTela()).toHaveTextContent(
         'Os pontos encontrados estão sem kits agora. Veja pontos em outros bairros.',
@@ -167,7 +171,7 @@ describe('Encontrar kit: busca', () => {
     expect(regiaoDaTela()).toHaveTextContent('1 ponto de apoio.');
   });
 
-  it('nenhum ponto com kits: canal de apoio simulado, conta a tentativa uma vez e não usa a rede', async () => {
+  it('nenhum ponto com kits: canal de apoio simulado, conta a tentativa uma vez por busca (D16) sem o termo', async () => {
     const fetchEspiao = vi.spyOn(globalThis, 'fetch');
     const vazios = pontosEmCache()!.map((p) => ({ ...p, kitsDisponiveis: 0 }));
     usarFontePontos(async () => vazios, vazios);
@@ -182,11 +186,14 @@ describe('Encontrar kit: busca', () => {
     expect(cartoes()).toHaveLength(0);
     expect(registrarTentativaSemOpcao).toHaveBeenCalledTimes(1);
 
-    // Outras ações na mesma visita não contam de novo.
+    // Uma vez por busca: a busca nova conta de novo; mudar o filtro na mesma busca não.
     await user.type(campo(), 'centro');
     await screen.findByRole('heading', { level: 2, name: 'Nenhum ponto tem kits agora.' });
+    await waitFor(() => expect(registrarTentativaSemOpcao).toHaveBeenCalledTimes(2));
     await user.click(screen.getByRole('checkbox', { name: 'Apenas locais com estoque' }));
-    expect(registrarTentativaSemOpcao).toHaveBeenCalledTimes(1);
+    expect(registrarTentativaSemOpcao).toHaveBeenCalledTimes(2);
+    // Nunca leva o termo nem o bairro.
+    for (const chamada of vi.mocked(registrarTentativaSemOpcao).mock.calls) expect(chamada).toEqual([]);
     expect(fetchEspiao).not.toHaveBeenCalled();
     fetchEspiao.mockRestore();
   });
@@ -209,12 +216,26 @@ describe('Encontrar kit: busca', () => {
   });
 
   it('o filtro muda a lista na hora e anuncia a nova contagem', async () => {
+    // Relógio fixo: a ordem põe abertos antes de fechados, então o resultado
+    // dependia da hora real em que o teste rodava.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T10:00:00-03:00'));
     const { user } = renderApp('/kits');
     await user.click(screen.getByRole('checkbox', { name: 'Apenas locais com estoque' }));
     expect(screen.getByRole('heading', { level: 2, name: '10 pontos de apoio' })).toBeInTheDocument();
     expect(regiaoDaTela()).toHaveTextContent('10 pontos de apoio.');
-    // O ponto sem kits fica depois dos que têm kits.
-    expect(nomesDosCartoes().at(-1)).toBe('Biblioteca Municipal');
+    // D14: aberto antes de fechado; entre os abertos, o ponto sem kits fica por último.
+    const abertos = cartoes().filter((c) => c.textContent!.includes('Aberto agora'));
+    expect(within(abertos.at(-1)!).getByRole('heading', { level: 3 })).toHaveTextContent('Biblioteca Municipal');
+  });
+});
+
+describe('Encontrar kit: sem linha de motivo (D13 removida pela usuária em 18/12)', () => {
+  it.each(['centro', 'farmacia', 'porto lilas', 'biblioteca'])('busca "%s": nenhum cartão diz por que aparece', async (busca) => {
+    const { user } = renderApp('/kits');
+    await user.type(campo(), `${busca}{Enter}`);
+    await screen.findAllByRole('article');
+    for (const c of cartoes()) expect(c).not.toHaveTextContent(MOTIVOS_REMOVIDOS);
   });
 });
 
@@ -263,7 +284,6 @@ describe('Encontrar kit: ir aos detalhes e voltar mantém a busca (decidido em 1
     const modulos = [
       await import('./BuscaKitsContext'),
       await import('../../discreto/ModoDiscretoContext'),
-      await import('../../ponto/PontoEscolhidoContext'),
       await import('../../App'),
     ];
     for (const m of modulos) {
@@ -295,13 +315,13 @@ describe('Encontrar kit: horário com relógio simulado (America/Sao_Paulo)', ()
 
     const povo = screen.getByRole('article', { name: 'Farmácia do Povo' });
     expect(povo).toHaveTextContent('Aberto agora · 24 horas');
-    expect(povo).toHaveTextContent('Aberto agora e com kits');
+    // D13 removida em 18/12: nenhum cartão tem linha de motivo.
+    expect(povo).not.toHaveTextContent('Aberto agora e com kits');
 
     const ubs = screen.getByRole('article', { name: 'UBS Central' });
     expect(within(ubs).getByText('Fechado agora').tagName).toBe('STRONG');
     expect(ubs).toHaveTextContent('Fechado agora · abre amanhã às 7h');
-    // Fechado continua na lista, depois dos abertos, e sem motivo extra.
-    expect(ubs).not.toHaveTextContent('Aberto agora e com kits');
+    // Fechado continua na lista, depois dos abertos.
     const nomes = nomesDosCartoes();
     expect(nomes.indexOf('UBS Central')).toBeGreaterThan(nomes.indexOf('Farmácia do Povo'));
     expect(nomes.slice(0, 3)).toEqual(['Farmácia do Povo', 'Comunidade Cultural', 'Farmácia Solidária']);
@@ -380,6 +400,8 @@ describe('Encontrar kit: carregando e erro (fonte da API)', () => {
         nome: 'UBS Central',
         bairro: 'Centro',
         cidade: 'X',
+        rua: null,
+        numero: null,
         kitsDisponiveis: 3,
         horario: { segunda_a_sexta: null, sabado: null, domingo: null },
         banheiro: { possui: null, recursos: null },

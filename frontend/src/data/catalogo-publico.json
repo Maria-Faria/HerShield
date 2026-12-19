@@ -5,6 +5,8 @@
       "nome": "UBS Central",
       "bairro": "Centro",
       "cidade": "Porto Lilás",
+      "rua": "Rua das Violetas",
+      "numero": "120",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -33,6 +35,8 @@
       "nome": "Centro Comunitário",
       "bairro": "Jardim América",
       "cidade": "Serra Violeta",
+      "rua": "Rua dos Girassóis",
+      "numero": "45",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "08:00",
@@ -61,6 +65,8 @@
       "nome": "Biblioteca Municipal",
       "bairro": "Centro",
       "cidade": "Porto Lilás",
+      "rua": "Rua das Hortênsias",
+      "numero": "310",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "09:00",
@@ -89,6 +95,8 @@
       "nome": "Farmácia Solidária",
       "bairro": "Vila Nova",
       "cidade": "Porto Lilás",
+      "rua": "Avenida dos Ipês",
+      "numero": "1580",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "08:00",
@@ -112,6 +120,8 @@
       "nome": "UBS Tinga",
       "bairro": "Tinga",
       "cidade": "Serra Violeta",
+      "rua": "Rua das Orquídeas",
+      "numero": "72",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -137,6 +147,8 @@
       "nome": "Instituto Federal",
       "bairro": "Indaiá",
       "cidade": "Serra Violeta",
+      "rua": "Avenida das Palmeiras",
+      "numero": "2100",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -165,6 +177,8 @@
       "nome": "Farmácia do Povo",
       "bairro": "Poiares",
       "cidade": "Lagoa Magenta",
+      "rua": "Rua dos Jacarandás",
+      "numero": "389",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "00:00",
@@ -188,6 +202,8 @@
       "nome": "Escola Estadual",
       "bairro": "Martim",
       "cidade": "Lagoa Magenta",
+      "rua": "Rua das Margaridas",
+      "numero": "55",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:00",
@@ -213,6 +229,8 @@
       "nome": "Comunidade Cultural",
       "bairro": "Aruan",
       "cidade": "Serra Violeta",
+      "rua": "Travessa das Acácias",
+      "numero": "18",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "13:00",
@@ -236,6 +254,8 @@
       "nome": "Universidade",
       "bairro": "Centro",
       "cidade": "Porto Lilás",
+      "rua": "Avenida das Magnólias",
+      "numero": "900",
       "horario_funcionamento": {
         "segunda_a_sexta": {
           "abre": "07:30",

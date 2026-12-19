@@ -25,18 +25,9 @@ export const D12_HORARIO = {
 } as const;
 
 /**
- * D13 (decidido pela usuária em 17/12): por que o ponto aparece na lista
- * (linha curta abaixo do horário). `cidade` ("Na cidade buscada") cobre a
- * busca pelo nome da cidade, em que "Em outro bairro" soaria errado; também
- * aprovado pela usuária em 17/12.
+ * D13 (linha "por que o ponto aparece") removida pela usuária em 18/12: os
+ * cartões não mostram motivo. A ordem por proximidade simulada (D14) continua.
  */
-export const D13_MOTIVO = {
-  bairro: 'No bairro buscado',
-  nome: 'Nome parecido com a busca',
-  cidade: 'Na cidade buscada',
-  outroBairro: 'Em outro bairro',
-  semBuscaAbertoComKits: 'Aberto agora e com kits',
-} as const;
 
 /**
  * D14 (decidido pela usuária em 17/12): lista ao abrir e proximidade simulada. Sem busca, mostra todos os pontos
@@ -55,17 +46,11 @@ export const D15_CANAL_APOIO = {
 
 /**
  * D16 (decidido pela usuária em 17/12): contagem agregada da barreira "sem
- * opção" (nenhum ponto tem kits). Conta SÓ o número de tentativas, sem o texto
- * da busca e sem o bairro. Chamada uma vez por visita à tela nesse estado.
- *
- * Hoje NÃO faz nada: a API ainda não existe e esta tela não faz chamada de
- * rede. Endpoint proposto (pendente com backend-php e orquestrador):
- *   POST /api/tentativas-sem-opcao   corpo: { "necessidade": "kit" }
- * Sem o texto da busca, sem bairro e sem identificador de aparelho.
+ * opção" (nenhum ponto com kit). A chamada fica em src/dados/pontos.ts
+ * (`registrarTentativaSemOpcao`): POST /api/tentativas-sem-opcao com `{}`,
+ * uma vez por busca, sem o texto da busca, sem bairro e sem identificador de
+ * aparelho. Na fonte local não há rede.
  */
-export function registrarTentativaSemOpcao(): void {
-  // no-op até existir o endpoint.
-}
 
 /**
  * D17 (decidido pela usuária em 17/12): "Ver detalhes" NÃO escolhe o ponto

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
+import iconeConfirmada from '../assets/reserva-confirmada.svg';
 import { BotaoPrimario, LinkPrimario, LinkTexto } from '../components/Botoes';
 import { DialogoConfirmacao } from '../components/DialogoConfirmacao';
 import { IconeMostrarCodigo, IconeOcultarCodigo, IconeRelogio } from '../components/IconesTela';
@@ -7,6 +8,7 @@ import { LinkVoltar } from '../components/LinkVoltar';
 import { PinoLocalizacao } from '../components/PinoLocalizacao';
 import { RegiaoAnuncio, useAnuncio } from '../components/RegiaoAnuncio';
 import { TituloTela } from '../components/TituloTela';
+import { enderecoCompleto } from '../dados/pontos';
 import { usePontos } from '../dados/usePontos';
 import { useModoDiscreto } from '../discreto/useModoDiscreto';
 import { podeReservar } from '../reserva/podeReservar';
@@ -101,9 +103,9 @@ export function Reserva() {
         visivel={codigoVisivel}
         definirVisivel={definirCodigoVisivel}
         nomePonto={ponto?.nome}
-        localizacao={ponto ? `${ponto.bairro}, ${ponto.cidade}` : undefined}
+        localizacao={ponto ? enderecoCompleto(ponto) : undefined}
         anunciar={anunciar}
-        aoCancelar={() => void cancelar()}
+        aoCancelar={cancelar}
       />
     );
   } else {
@@ -132,16 +134,24 @@ export function Reserva() {
     );
   }
 
+  // Check ao lado do título só quando a reserva está ativa ("Kit reservado!").
+  const mostrarCheck = situacao === 'ativa' && reserva !== null;
+
   return (
     <div className="mt-2 flex flex-col">
       <LinkVoltar to={voltar.to} state={voltar.state} />
-      <TituloTela
-        id={ID_TITULO}
-        tituloDocumento={DOCUMENTO}
-        className="mt-[7.5rem] text-center text-[2.25rem] leading-[2.625rem] font-extrabold text-tinta max-[359px]:mt-16"
-      >
-        {titulo}
-      </TituloTela>
+      <div className="mt-4 flex flex-col items-center justify-center gap-3">
+        {mostrarCheck && (
+          <img src={iconeConfirmada} alt="" width={88} height={88} className="shrink-0" />
+        )}
+        <TituloTela
+          id={ID_TITULO}
+          tituloDocumento={DOCUMENTO}
+          className="text-center text-[2.25rem] leading-[2.625rem] font-extrabold text-tinta"
+        >
+          {titulo}
+        </TituloTela>
+      </div>
       {corpo}
       <RegiaoAnuncio anuncio={anuncio} papel="status" />
     </div>
@@ -156,7 +166,8 @@ type PropsAtiva = {
   nomePonto?: string;
   localizacao?: string;
   anunciar: (texto: string) => void;
-  aoCancelar: () => void;
+  /** `false` = não foi possível cancelar (rede ou servidor); a reserva continua. */
+  aoCancelar: () => Promise<boolean>;
 };
 
 /**
@@ -197,9 +208,18 @@ function ReservaAtiva({ reserva, visivel, definirVisivel, nomePonto, localizacao
     setConfirmando(false);
   }
 
+  const [erroCancelar, setErroCancelar] = useState(false);
+
   function confirmar() {
     setConfirmando(false);
-    aoCancelar();
+    setErroCancelar(false);
+    void aoCancelar().then((ok) => {
+      if (ok) return;
+      // A reserva continua: avisa e devolve o foco a "Cancelar reserva".
+      setErroCancelar(true);
+      anunciar(T.erroCancelar);
+      botaoCancelar.current?.focus();
+    });
   }
 
   function alternar() {
@@ -304,6 +324,11 @@ function ReservaAtiva({ reserva, visivel, definirVisivel, nomePonto, localizacao
           {T.cancelar}
         </button>
       </div>
+      {erroCancelar && (
+        <p className="mt-3 rounded-xl bg-indisponivel-fundo p-4 text-center text-lg text-indisponivel-texto">
+          {T.erroCancelar}
+        </p>
+      )}
 
       {confirmando && (
         <DialogoConfirmacao

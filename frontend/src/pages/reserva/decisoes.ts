@@ -25,6 +25,8 @@ export const TEXTOS_RESERVA = {
   dialogoTexto: 'O kit volta a ficar disponível para outras pessoas.',
   dialogoConfirmar: 'Sim, cancelar',
   dialogoManter: 'Não, manter reserva',
+  // Integração com a API (18/12): falha de rede ou do servidor ao cancelar.
+  erroCancelar: 'Não foi possível cancelar agora. A reserva continua ativa. Tente de novo.',
 
   // Estados sem reserva ativa (D27 e D28).
   expiradaTitulo: 'Reserva expirada',

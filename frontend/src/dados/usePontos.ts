@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ReservaContexto } from '../reserva/contexto';
 import { aplicarReservas } from '../reserva/estoque';
-import { carregarPontos, pontosEmCache, type PontoApoio } from './pontos';
+import { aoInvalidarPontos, carregarPontos, geracaoDaLista, pontosEmCache, type PontoApoio } from './pontos';
 
 export type EstadoPontos =
   | { status: 'carregando'; pontos: null }
@@ -38,14 +38,20 @@ export function usePontos(): EstadoPontos & { recarregar: () => void } {
     setTentativa((n) => n + 1);
   }, []);
 
-  const ativas = useContext(ReservaContexto)?.ativas;
-  const comReservas = useMemo<EstadoPontos>(
-    () =>
-      estado.status === 'pronto' && ativas
-        ? { status: 'pronto', pontos: aplicarReservas(estado.pontos, ativas) }
-        : estado,
-    [estado, ativas],
-  );
+  // A lista ficou velha (ex.: a API recusou uma reserva por falta de kit): pede de novo.
+  useEffect(() => aoInvalidarPontos(recarregar), [recarregar]);
+
+  const reserva = useContext(ReservaContexto);
+  const ativas = reserva?.ativas;
+  const geracaoNaReserva = reserva?.geracaoPontosNaReserva ?? 0;
+  const comReservas = useMemo<EstadoPontos>(() => {
+    if (estado.status !== 'pronto' || !ativas) return estado;
+    // Lista da API buscada depois da reserva (ex.: "Tentar de novo"): o servidor
+    // já descontou o kit; descontar aqui de novo mostraria um kit a menos.
+    const geracao = geracaoDaLista(estado.pontos);
+    if (geracao !== null && geracao > geracaoNaReserva) return estado;
+    return { status: 'pronto', pontos: aplicarReservas(estado.pontos, ativas) };
+  }, [estado, ativas, geracaoNaReserva]);
 
   return { ...comReservas, recarregar };
 }

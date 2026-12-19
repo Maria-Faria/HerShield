@@ -19,7 +19,7 @@ describe('catalogo-publico.json', () => {
     expect(publico.pontos_de_apoio).toHaveLength(10);
     for (const p of publico.pontos_de_apoio) {
       expect(Object.keys(p).sort()).toEqual(
-        ['bairro', 'cidade', 'horario_funcionamento', 'id', 'kits', 'nome', 'possui_banheiro', 'recursos_banheiro'].sort(),
+        ['bairro', 'cidade', 'horario_funcionamento', 'id', 'kits', 'nome', 'numero', 'possui_banheiro', 'recursos_banheiro', 'rua'].sort(),
       );
     }
   });

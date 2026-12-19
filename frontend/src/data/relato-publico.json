@@ -1,0 +1,45 @@
+{
+  "categorias": [
+    {
+      "id": "01",
+      "nome": "Absorventes indisponíveis",
+      "discreto": "Kits indisponíveis"
+    },
+    {
+      "id": "02",
+      "nome": "Estabelecimento fechado",
+      "discreto": "Estabelecimento fechado"
+    },
+    {
+      "id": "03",
+      "nome": "Banheiro interditado",
+      "discreto": "Banheiro interditado"
+    },
+    {
+      "id": "04",
+      "nome": "Falta de materiais de higiene",
+      "discreto": "Falta de materiais de higiene"
+    },
+    {
+      "id": "05",
+      "nome": "Falta de privacidade",
+      "discreto": "Falta de privacidade"
+    },
+    {
+      "id": "06",
+      "nome": "Atendimento recusado",
+      "discreto": "Atendimento recusado"
+    },
+    {
+      "id": "07",
+      "nome": "Local não encontrado",
+      "discreto": "Local não encontrado"
+    },
+    {
+      "id": "08",
+      "nome": "Outros",
+      "discreto": "Outros"
+    }
+  ],
+  "confirmacao": "Obrigada por contribuir! Seu relato nos ajuda a manter as informações atualizadas e a melhorar a experiência de outras mulheres."
+}

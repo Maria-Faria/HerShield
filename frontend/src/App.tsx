@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { DetalhePonto } from './pages/DetalhePonto';
@@ -8,6 +9,15 @@ import { Inicio } from './pages/Inicio';
 import { Reserva } from './pages/Reserva';
 import { ReservaProvider } from './reserva/ReservaProvider';
 import { ROTAS } from './rotas';
+import { EncontrarBanheiros } from './pages/banheiros/EncontrarBanheiros';
+import { DetalhesBanheiro } from './pages/DetalhesBanheiro';
+import { Cuidados } from './pages/Cuidados';
+import { Sintomas } from './pages/saude/Sintomas';
+import { Relatar } from './pages/relato/Relatar';
+
+// Página do artigo em chunk à parte: o corpo dos cartões (com termos explícitos) só baixa ao abrir um artigo.
+const Sintoma = lazy(() => import('./pages/saude/Sintoma').then((m) => ({ default: m.Sintoma })));
+const Artigo = lazy(() => import('./pages/cuidados/Artigo').then((m) => ({ default: m.Artigo })));
 
 /**
  * Rotas públicas. Recebe o roteador de fora (BrowserRouter no app, MemoryRouter nos testes).
@@ -25,19 +35,36 @@ export function App() {
             <Route path={ROTAS.kits} element={<EncontrarKit />} />
             <Route
               path={ROTAS.banheiros}
-              element={<EmConstrucao titulo={{ chave: 'menu.higiene' }} tituloDocumento="Banheiros" />}
+              element={<EncontrarBanheiros />}
             />
             <Route
               path={ROTAS.cuidados}
-              element={<EmConstrucao titulo={{ chave: 'menu.cuidados' }} tituloDocumento="Cuidados" />}
+              element={<Cuidados />} 
             />
             <Route
+              path={ROTAS.artigo}
+              element={
+                <Suspense fallback={<p role="status" className="sr-only">Carregando o artigo.</p>}>
+                  <Artigo />
+                </Suspense>
+              }
+            />
+
+            <Route
               path={ROTAS.saude}
-              element={<EmConstrucao titulo={{ chave: 'menu.sintomas' }} tituloDocumento="Saúde" />}
+              element={<Sintomas />}
+            />
+            <Route
+              path={ROTAS.sintoma}
+              element={
+                <Suspense fallback={<p role="status" className="sr-only">Carregando.</p>}>
+                  <Sintoma />
+                </Suspense>
+              }
             />
             <Route
               path={ROTAS.relatar}
-              element={<EmConstrucao titulo={{ chave: 'menu.barreira' }} tituloDocumento="Relatar" />}
+              element={<Relatar />}
             />
             <Route
               path={ROTAS.pontos}
@@ -49,6 +76,8 @@ export function App() {
             <Route path={`${ROTAS.pontos}/:id`} element={<DetalhePonto />} />
             {/* Tela de kit reservado (docs/telas/reserva.md). Sem reserva em memória, mostra o estado vazio. */}
             <Route path={ROTAS.reserva} element={<Reserva />} />
+            <Route path={ROTAS.detalhesBanheiro} element={<DetalhesBanheiro />}
+/>
             <Route
               path="*"
               element={
