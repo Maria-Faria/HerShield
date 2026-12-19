@@ -59,9 +59,9 @@ FROM (
                       AND TABLE_NAME IN (SELECT TABLE_NAME FROM information_schema.TABLES
                                          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE')
   -- Privacidade: criado_em de relatos e eventos sem DEFAULT (a API envia a hora cheia)
-  UNION ALL SELECT 32, 'acao_sem_reserva_tentativa (ENUM desatualizado)', 0, COUNT(*) FROM information_schema.COLUMNS
+  UNION ALL SELECT 32, 'acao_enum_desatualizado (reserva_tentativa, status)', 0, COUNT(*) FROM information_schema.COLUMNS
                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tentativas_codigo'
-                      AND COLUMN_NAME = 'acao' AND COLUMN_TYPE NOT LIKE '%''reserva_tentativa''%'
+                      AND COLUMN_NAME = 'acao' AND (COLUMN_TYPE NOT LIKE '%''reserva_tentativa''%' OR COLUMN_TYPE NOT LIKE '%''status''%')
   UNION ALL SELECT 31, 'criado_em_com_default (relatos, eventos)', 0, COUNT(*) FROM information_schema.COLUMNS
                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('relatos', 'eventos')
                       AND COLUMN_NAME = 'criado_em' AND COLUMN_DEFAULT IS NOT NULL

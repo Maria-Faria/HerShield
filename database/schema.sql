@@ -366,6 +366,7 @@ CREATE TABLE eventos (
 --   reserva_tentativa: toda tentativa de POST /api/reservas, criada ou não,
 --     10 a cada 10 min por IP, contada antes de consultar o estoque (freio
 --     contra varredura e insistência).
+--   status: consulta de status da reserva, 30 a cada 10 min por IP.
 --   evento: POST de eventos (contagem D16, busca_sem_opcao), para que ninguém
 --   infle o indicador do painel com requisições em massa.
 -- Incremento atômico, depois leia o valor:
@@ -375,7 +376,7 @@ CREATE TABLE eventos (
 -- -----------------------------------------------------------------------------
 CREATE TABLE tentativas_codigo (
   ip_hash  CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  acao     ENUM('reserva','reserva_tentativa','cancelamento','validacao','relato','login','evento') NOT NULL,
+  acao     ENUM('reserva','reserva_tentativa','cancelamento','status','validacao','relato','login','evento') NOT NULL,
   janela   DATETIME     NOT NULL,
   contagem INT UNSIGNED NOT NULL DEFAULT 1,
   PRIMARY KEY (ip_hash, acao, janela),
