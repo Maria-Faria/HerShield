@@ -1,0 +1,17 @@
+# API do HerShield (Apache / HostGator). Tudo passa pelo index.php.
+Options -Indexes
+RewriteEngine On
+
+# Arquivos ocultos (.env, .git...) nunca são servidos.
+RewriteRule (^|/)\. - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+
+# O router.php é só para o servidor embutido local.
+<Files "router.php">
+  Require all denied
+</Files>
+
+# Os headers de segurança (nosniff, no-referrer, CSP...) são enviados pelo PHP
+# (src/Http/Resposta.php), só lá, para não saírem duplicados.
