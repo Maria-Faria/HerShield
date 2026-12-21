@@ -120,7 +120,7 @@ export function EncontrarKit() {
   }
 
   const cartoes = (itens: ItemResultado[]) => (
-    <ul className="mt-4 flex flex-col gap-4">
+    <ul className="lista-pontos mt-4 flex flex-col gap-4">
       {itens.map(({ ponto, horario }) => (
         <li key={ponto.id}>
           <CartaoPonto

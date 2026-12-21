@@ -68,7 +68,7 @@ export function EncontrarBanheiros() {
             ? 'Nenhum ponto com banheiro encontrado.'
             : `${itens.length} ${itens.length === 1 ? 'ponto' : 'pontos'} com banheiro`}
         </h2>
-        <ul className="mt-4 flex flex-col gap-4">
+        <ul className="lista-pontos mt-4 flex flex-col gap-4">
           {itens.map(({ ponto, horario }) => (
             <li key={ponto.id}>
               <CartaoPonto

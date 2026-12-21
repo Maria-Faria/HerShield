@@ -1,0 +1,33 @@
+/* HerShield — telas públicas e painel */
+@media (min-width: 640px) {
+  [data-cabecalho-fixo] > header,
+  #conteudo.max-w-md {
+    max-width: 760px;
+    padding-inline: 32px;
+  }
+  #conteudo.max-w-md { padding-bottom: 64px; }
+  #conteudo.max-w-md :is(p, li) { overflow-wrap: break-word; }
+  #conteudo.max-w-md :is(p, li.list-disc) { line-height: 1.5; }
+  #conteudo.max-w-md section:is([aria-labelledby="nivel-urgencia"],[aria-labelledby="nivel-autocuidado"]) {
+    padding: 22px 24px;
+    gap: 16px;
+  }
+  #conteudo.max-w-md section[aria-labelledby^="nivel-"] h2 { margin-bottom: 6px; }
+  #conteudo.max-w-md details summary { min-height: 56px; }
+}
+@media (min-width: 900px) {
+  body:has(#conteudo :is(nav[aria-labelledby="titulo-home"],ul.lista-pontos)) :is([data-cabecalho-fixo] > header,#conteudo.max-w-md) {
+    max-width: 1080px;
+  }
+  #conteudo.max-w-md :is(nav[aria-labelledby="titulo-home"] > ul,ul.lista-pontos) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 20px 24px;
+    margin-left: 0;
+  }
+  #conteudo nav[aria-labelledby="titulo-home"] li:last-child:nth-child(odd) { grid-column: 1/-1; }
+  #conteudo nav[aria-labelledby="titulo-home"] li > a { height: 100%; min-height: 86px; padding-inline: 18px; }
+}
+@media (min-width: 1024px) {
+  div:has(> div > nav[aria-label="Painel"]) > main { min-width: 0; }
+}

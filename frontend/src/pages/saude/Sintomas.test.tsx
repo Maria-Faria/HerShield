@@ -68,10 +68,11 @@ describe('/saude/:id: cartão', () => {
     for (const texto of [o.o_que_e, ...o.o_que_fazer, o.quando_procurar_atendimento, o.urgencia]) {
       expect(screen.getByText(texto)).toBeVisible();
     }
-    // Três níveis: rótulo em texto + seção com título (não só cor).
+    // Os títulos identificam as seções sem rótulos repetidos.
     for (const [rotulo, titulo] of [['Urgência', 'Quando é emergência?'], ['Autocuidado', 'O que pode ajudar?'], ['Atenção', 'Quando procurar atendimento?']]) {
       const regiao = screen.getByRole('region', { name: titulo });
-      expect(within(regiao).getByText(rotulo)).toBeVisible();
+      expect(within(regiao).queryByText(rotulo)).not.toBeInTheDocument();
+      expect(within(regiao).getByRole("heading", { name: titulo })).toBeVisible();
     }
     // Possíveis causas: caixa que abre (como na arte).
     await user.click(screen.getByText('Possíveis causas'));

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './responsivo.css';
 
 /*
  * Tokens do HerShield para o Tailwind v4 (docs/design-system.md, seção 5.2).

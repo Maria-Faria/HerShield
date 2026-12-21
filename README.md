@@ -67,3 +67,21 @@ No modo discreto, uma caixa substitui o ícone de absorvente e o código de reti
 - Os registros de barreiras são organizados por categoria e apresentados de forma agregada.
 - O conteúdo sobre sintomas é educativo. O HerShield não realiza diagnóstico nem substitui atendimento profissional.
 - Os códigos de retirada valem apenas para os pontos participantes da demonstração e não têm vínculo com programas públicos.
+
+## Demonstração e desenvolvimento
+
+[Abrir o HerShield](https://hershield.duckdns.org/). Os pontos de apoio do catálogo são fictícios.
+
+Para executar localmente, use Node.js 22 ou superior, PHP 8.3 com PDO MySQL e mbstring e um banco MySQL de desenvolvimento.
+
+1. Se já tem a aplicação configurada, mantenha seu banco e seu arquivo `.env`. Para uma instalação nova, copie `.env.example` para `.env` na raiz, configure a conexão e siga [as instruções do banco](database/README.md). Use um banco vazio. O script original `database/schema.sql` apaga as tabelas existentes.
+2. Para as chaves CODIGO_PEPPER e RATE_LIMIT_PEPPER, gere dois valores distintos localmente com `node -e "for(let i=0;i<2;i++) console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Mantenha as chaves em segredo. Para o ambiente local use CORS_ORIGIN=http://localhost:5173.
+3. Na raiz, com PHP no PATH, execute `php -S 127.0.0.1:8000 -t api/public api/public/router.php`.
+4. Em outro terminal, execute `cd frontend`, `npm ci` e `npm run dev`. Acesse http://localhost:5173.
+5. Em `frontend`, rode `npm test` e `npm run build` para validar o frontend.
+
+## Interface e publicação
+
+O layout responsivo está em `frontend/src/responsivo.css`. A página inicial e os cartões de pontos usam duas colunas a partir de 900 px. Cuidados e sintomas mantêm uma lista vertical em todas as larguras.
+
+Consulte o [guia da HostGator](docs/deploy.md). Para atualizar apenas a interface de uma instalação existente, envie o conteúdo de `frontend/dist/assets` para `public_html/assets` e depois substitua `public_html/index.html` pelo novo `frontend/dist/index.html`. Preserve os arquivos da API, o .htaccess, as configurações privadas e o banco existente.

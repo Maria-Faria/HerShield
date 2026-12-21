@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { AvisoSaude } from '../../components/AvisoSaude';
 import { BlocoTitulo } from '../../components/BlocoTitulo';
@@ -16,30 +15,9 @@ import lampada from '../../assets/cuidados/lampada.svg';
  * Texto exatamente como no catálogo (no discreto, a versão da tabela
  * scripts/trocas-discretas.mjs).
  *
- * Os três níveis são seções fixas de leitura, cada uma com rótulo em texto e
- * marcador (não só cor): Urgência (caixa rosa, "Quando é emergência?"),
- * Autocuidado (caixa lilás, "O que pode ajudar?") e Atenção ("Quando procurar
- * atendimento?"). O app não escolhe o nível: nada de pergunta, pontuação ou
- * triagem (skill conteudo-saude-seguro).
- *
- * Fora da arte, encaixados no estilo dela: os rótulos dos níveis, o link do
- * SAMU 192 na caixa de emergência, a caixa "Fontes" (mesmo estilo de
- * "Possíveis causas", aberta) e o aviso de limite fixo no pé da tela, como na
- * lista de sintomas.
+ * Cada seção é identificada pela pergunta do título.
  */
 const TODOS = [...SINTOMAS, SINAIS_ALERTA];
-
-/** Rótulo do nível em texto + marcador. */
-function RotuloNivel({ marcador, children }: { marcador: string; children: ReactNode }) {
-  return (
-    <span className="mb-0.5 flex items-center gap-1.5 text-[14px] font-bold uppercase leading-5 tracking-wide text-tinta">
-      <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-current text-[12px] leading-none">
-        {marcador}
-      </span>
-      {children}
-    </span>
-  );
-}
 
 function Seta() {
   return (
@@ -89,7 +67,6 @@ export function Sintoma() {
       <section aria-labelledby="nivel-urgencia" className="mt-4 flex gap-3 rounded-[16px] bg-[#FDE4E4] px-4 py-3 text-tinta">
         <img src={informacao} alt="" aria-hidden="true" className="mt-1 h-9 w-9 shrink-0" />
         <div>
-          <RotuloNivel marcador="!">Urgência</RotuloNivel>
           <h2 id="nivel-urgencia" className="text-[20px] font-extrabold leading-6">
             Quando é emergência?
           </h2>
@@ -118,7 +95,6 @@ export function Sintoma() {
       <section aria-labelledby="nivel-autocuidado" className="mt-4 flex gap-3 rounded-[16px] bg-lilas-100 px-4 py-3 text-tinta">
         <img src={lampada} alt="" aria-hidden="true" className="mt-1 h-9 w-9 shrink-0" />
         <div>
-          <RotuloNivel marcador="✓">Autocuidado</RotuloNivel>
           <h2 id="nivel-autocuidado" className="text-[20px] font-extrabold leading-6">
             O que pode ajudar?
           </h2>
@@ -131,7 +107,6 @@ export function Sintoma() {
       </section>
 
       <section aria-labelledby="nivel-atencao" className="mt-4 text-tinta">
-        <RotuloNivel marcador="i">Atenção</RotuloNivel>
         <h2 id="nivel-atencao" className="text-[24px] font-extrabold leading-7">
           Quando procurar atendimento?
         </h2>

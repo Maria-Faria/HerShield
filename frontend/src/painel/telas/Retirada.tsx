@@ -139,7 +139,7 @@ export function Retirada() {
       <TituloPainel texto="Validar retirada" />
       <p className="mt-2 text-corpo text-tinta">Digite o código de 6 dígitos que a pessoa mostrar.</p>
       <form noValidate onSubmit={enviar} className="mt-4 flex flex-col gap-3">
-        <div>
+        <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[8px]">
           <label htmlFor="codigo" className="text-corpo font-bold text-tinta">
             Código de retirada
           </label>
@@ -158,10 +158,10 @@ export function Retirada() {
             enterKeyHint="done"
             aria-invalid={erroCampo || undefined}
             aria-describedby={erroCampo ? 'erro-codigo' : undefined}
-            className="foco mt-1 min-h-14 w-full max-w-xs rounded-xl border-2 border-borda-campo bg-white px-3 text-[28px] font-extrabold tracking-[0.15em] text-tinta tabular-nums aria-[invalid=true]:border-perigo"
+            className="foco min-h-14 w-full max-w-xs rounded-xl border-2 border-borda-campo bg-white px-3 text-[28px] font-extrabold tracking-[0.15em] text-tinta tabular-nums aria-[invalid=true]:border-perigo"
           />
           {erroCampo && (
-            <p id="erro-codigo" className="mt-1 flex items-center gap-1 text-corpo font-bold text-perigo">
+            <p id="erro-codigo" className="basis-full flex items-center gap-1 text-corpo font-bold text-perigo">
               <span aria-hidden="true">✕</span> O código tem 6 dígitos.
             </p>
           )}

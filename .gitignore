@@ -33,3 +33,10 @@ coverage/
 # Configuração local do Claude Code (permissões da máquina)
 # .claude/agents/ e .claude/skills/ continuam versionados.
 .claude/settings.local.json
+
+*.tsbuildinfo
+*.zip
+*.log
+
+# Cópia de trabalho da usuária (não versionar)
+HerShield-completo/
