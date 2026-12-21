@@ -12,6 +12,22 @@ Quando a menstruação chega de surpresa fora de casa, onde conseguir um absorve
 
 O HerShield propõe reunir essas informações para que cada mulher possa escolher onde buscar apoio, seja durante o trabalho, em uma viagem ou no caminho de casa. Os locais participantes também poderão identificar quais recursos faltam e onde a demanda ficou sem atendimento.
 
+## O problema
+
+A menstruação muitas vezes chega fora de casa: no trabalho, numa viagem, no caminho de volta. Nessa hora, a pessoa não sabe onde conseguir um absorvente nem se o banheiro mais próximo tem água, sabonete e uma porta que tranque. Quando ela não consegue atendimento, essa falha costuma não ser registrada em lugar nenhum, e quem gere os pontos de apoio fica sem dados para decidir onde repor produtos ou consertar banheiros.
+
+## Relevância para a saúde pública
+
+A OMS reconhece a saúde menstrual como questão de saúde e de direitos humanos (2022). No Brasil, o relatório *Pobreza menstrual no Brasil* (UNICEF/UNFPA, 2021) descreve como a falta de absorventes, de água e de banheiros adequados afeta meninas e mulheres. O HerShield atua em quatro frentes: prevenção (informação de fonte oficial), saúde menstrual (acesso a produtos e higiene), acesso ao cuidado (quando procurar a UBS ou o SAMU 192) e saúde coletiva (as barreiras viram dados para orientar compras e manutenção).
+
+Referências:
+
+1. OMS (2022). *WHO statement on menstrual health and rights.*
+2. UNICEF (2026). *Garantir dignidade menstrual vai além do acesso a absorventes* (PeNSE 2024).
+3. UNICEF/UNFPA (2021). *Pobreza menstrual no Brasil.*
+4. Ministério da Saúde. *Dignidade Menstrual.*
+5. Fontes de cada cartão: campo `fontes` em `catalogo_hershield.json`.
+
 ## Como funciona
 
 No primeiro acesso, a usuária escolhe o que precisa. Para encontrar produtos ou banheiros, ela pode pesquisar por cidade ou bairro e selecionar um ponto de apoio. As orientações educativas ficam disponíveis sem informar a localização.
